@@ -1,64 +1,1074 @@
-
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" class="scroll-smooth">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Parlak Yazı</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İsmail Bey'e Özel Sunum | Ortak YouTube Kanalı Projesi</title>
+    
+    <!-- Google Fonts: Modern ve kurumsal tipografi için Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome İkon Kütüphanesi -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+    <!-- Tailwind Özel Renk ve Font Yapılandırması -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        studio: {
+                            black: '#05070e',
+                            navy: '#0a0f1e',
+                            card: '#11182c',
+                            border: '#1e293b',
+                            blue: '#3b82f6',
+                            cyan: '#0ea5e9',
+                            purple: '#8b5cf6',
+                            indigo: '#6366f1',
+                            yt: '#ff0033'
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
 
-body {
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: radial-gradient(circle, #142b4b, #050811 75%);
-    overflow: hidden;
-    font-family: Arial, sans-serif;
-}
+    <style>
+        /* Temel Sayfa Stilleri */
+        body {
+            background-color: #05070e;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
 
-h1 {
-    color: white;
-    font-size: clamp(40px, 10vw, 120px);
-    text-align: center;
-    font-weight: 900;
-    text-shadow:
-        0 0 10px #00ccff,
-        0 0 25px #00ccff,
-        0 0 50px #0088ff,
-        0 0 90px #0055ff;
-    animation: glow 2s infinite alternate;
-    padding: 20px;
-    overflow-wrap: anywhere;
-}
+        /* Özel Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #05070e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #3b82f6, #8b5cf6);
+            border-radius: 9999px;
+        }
 
-@keyframes glow {
-    from {
-        text-shadow:
-            0 0 10px #00ccff,
-            0 0 25px #0088ff,
-            0 0 45px #0055ff;
-    }
-    to {
-        text-shadow:
-            0 0 20px #00ffff,
-            0 0 50px #0088ff,
-            0 0 100px #0055ff;
-    }
-}
-</style>
+        /* Glassmorphism (Buzlu Cam) Efektleri */
+        .glass-panel {
+            background: rgba(17, 24, 44, 0.76);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-card {
+            background: linear-gradient(145deg, rgba(20, 29, 52, 0.88) 0%, rgba(10, 15, 30, 0.94) 100%);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(139, 92, 246, 0.55);
+            box-shadow: 0 20px 40px -15px rgba(59, 130, 246, 0.25), 0 0 25px -5px rgba(139, 92, 246, 0.2);
+        }
+
+        /* Arka Plan Izgara Efekti */
+        .studio-grid {
+            background-size: 48px 48px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+        }
+
+        /* Metin Gradyanları */
+        .text-gradient-primary {
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Scroll Reveal Animasyonu */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* YouTube Stüdyo Zaman Çizelgesi Efekti */
+        .timeline-bar {
+            background: repeating-linear-gradient(
+                90deg,
+                rgba(59, 130, 246, 0.3) 0px,
+                rgba(59, 130, 246, 0.3) 2px,
+                transparent 2px,
+                transparent 16px
+            );
+        }
+
+        /* Konfeti Parçacıkları */
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            z-index: 100;
+            pointer-events: none;
+            animation: confettiFall linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
 </head>
+<body class="studio-grid selection:bg-purple-500/30 selection:text-purple-200">
 
-<body>
+    <!-- Arka Plan Dekoratif Işık Efektleri -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute -top-40 -left-40 w-96 h-96 bg-blue-600/20 rounded-full blur-[130px] animate-pulse-slow"></div>
+        <div class="absolute top-1/3 -right-32 w-[28rem] h-[28rem] bg-purple-600/15 rounded-full blur-[140px] animate-pulse-slow"></div>
+        <div class="absolute bottom-0 left-1/4 w-[32rem] h-80 bg-indigo-600/15 rounded-full blur-[130px]"></div>
+    </div>
 
-<!-- SADECE BURADAKİ YAZIYI DEĞİŞTİR -->
-<h1 id="mainText"> ("*mal*") >3 <h1>
+    <!-- ===================================================================== -->
+    <!-- ÜST MENÜ (NAVBAR) - Yalnızca 4 Ana Bölüm Linki                         -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-50 glass-panel border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between py-3.5">
+                
+                <!-- Proje Logosu -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 flex items-center justify-center shadow-lg shadow-blue-500/25 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-play text-white text-sm ml-0.5"></i>
+                        <span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-[#05070e]"></span>
+                    </div>
+                    <div>
+                        <span class="font-heading font-bold text-base sm:text-lg tracking-tight text-white block leading-none">
+                            ORTAK KANAL PROJESİ
+                        </span>
+                        <span class="text-[11px] font-medium text-blue-400 tracking-wider uppercase">
+                            İsmail Bey'e Özel Sunum
+                        </span>
+                    </div>
+                </a>
 
+                <!-- Masaüstü Menü Linkleri -->
+                <nav class="hidden md:flex items-center gap-2 lg:gap-3">
+                    <a href="#neden-izin" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-all">
+                        1. Neden İzin Vermelisiniz?
+                    </a>
+                    <a href="#ekip" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-all">
+                        2. Kişiler ve Kadrosu
+                    </a>
+                    <a href="#icerikler" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-all">
+                        3. Kanal İçerikleri
+                    </a>
+                    <a href="#kapanis" class="ml-2 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 shadow-md shadow-indigo-500/25 transition-all">
+                        4. Kapanış
+                    </a>
+                </nav>
+
+                <!-- Mobil Menü Butonu -->
+                <button id="mobile-menu-btn" aria-label="Menüyü Aç/Kapat" class="md:hidden p-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-200 hover:text-white hover:bg-white/10 transition-colors">
+                    <i id="menu-icon" class="fa-solid fa-bars text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobil Açılır Menü -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-[#070b16]/95 backdrop-blur-xl px-4 pt-3 pb-5 space-y-2">
+            <a href="#neden-izin" class="mobile-link block px-4 py-3 rounded-xl text-sm font-medium text-slate-200 hover:bg-blue-600/20 hover:text-white transition-colors">
+                <i class="fa-solid fa-shield-halved text-blue-400 mr-2.5"></i> 1. Neden Bize İzin Vermelisiniz?
+            </a>
+            <a href="#ekip" class="mobile-link block px-4 py-3 rounded-xl text-sm font-medium text-slate-200 hover:bg-purple-600/20 hover:text-white transition-colors">
+                <i class="fa-solid fa-users text-purple-400 mr-2.5"></i> 2. Kişiler ve Kadrosu
+            </a>
+            <a href="#icerikler" class="mobile-link block px-4 py-3 rounded-xl text-sm font-medium text-slate-200 hover:bg-cyan-600/20 hover:text-white transition-colors">
+                <i class="fa-solid fa-clapperboard text-cyan-400 mr-2.5"></i> 3. Kanalda Ne Tarz İçerikler Olacak?
+            </a>
+            <a href="#kapanis" class="mobile-link block px-4 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-purple-600 mt-2">
+                <i class="fa-solid fa-handshake mr-2.5"></i> 4. Kapanış ve Değerlendirme
+            </a>
+        </div>
+    </header>
+
+    <main class="relative z-10">
+
+        <!-- ================================================================= -->
+        <!-- GİRİŞ KARŞILAMA ALANI (HERO)                                      -->
+        <!-- ================================================================= -->
+        <section class="pt-10 pb-12 sm:pt-16 sm:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="glass-panel rounded-3xl p-7 sm:p-12 lg:p-14 border border-indigo-500/25 relative overflow-hidden shadow-2xl">
+                <!-- Üst Stüdyo Kayıt Şeridi -->
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-6 mb-7 border-b border-white/10">
+                    <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-400/25 text-blue-300 text-xs sm:text-sm font-medium">
+                        <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+                        <span>Resmi Proje Sunumu • Talha, Yunus Emre & Feyza</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs text-slate-400 font-mono">
+                        <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/5"><i class="fa-brands fa-youtube text-red-500 mr-1.5"></i>Ortak Üretim</span>
+                        <span class="hidden sm:inline-block px-2.5 py-1 rounded-lg bg-white/5 border border-white/5">Okul Öncelikli Plan</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                    <div class="lg:col-span-8 space-y-5">
+                        <h1 class="font-heading font-extrabold text-3xl sm:text-4xl lg:text-5xl leading-[1.15] tracking-tight text-white">
+                            Sayın <span class="text-gradient-primary">İsmail Bey</span>,<br>
+                            Birlikte Üretmek ve Gelişmek İçin İzninizi İstiyoruz.
+                        </h1>
+                        <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">
+                            Talha, Yunus Emre ve Feyza olarak; boş zamanlarımızı yalnızca ekran başında izleyici olarak geçirmek yerine, <strong class="text-white font-semibold">birlikte üreten, öğrenen ve sorumluluk paylaşan</strong> bir ekip olmaya karar verdik. Bu sunumu, ortak YouTube kanalı fikrimizi size en saygılı ve mantıklı haliyle anlatmak için hazırladık.
+                        </p>
+                        <div class="pt-2 flex flex-wrap items-center gap-4">
+                            <a href="#neden-izin" class="inline-flex items-center gap-3 px-7 py-4 rounded-2xl font-heading font-bold text-sm sm:text-base text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 shadow-xl shadow-blue-600/25 transition-all hover:scale-[1.02]">
+                                <span>1. Neden Bize İzin Vermelisiniz?</span>
+                                <i class="fa-solid fa-arrow-down text-sm"></i>
+                            </a>
+                            <a href="#ekip" class="inline-flex items-center gap-2.5 px-6 py-4 rounded-2xl font-medium text-sm sm:text-base text-slate-200 bg-white/5 hover:bg-white/10 border border-white/10 transition-all">
+                                <i class="fa-solid fa-users text-purple-400"></i>
+                                <span>Kurucu Kadroyu Görün</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Sağ Taraf: Modern YouTube Stüdyo Önizleme Kartı -->
+                    <div class="lg:col-span-4">
+                        <div class="rounded-2xl bg-[#070b16] border border-indigo-500/30 p-5 shadow-2xl animate-float">
+                            <div class="relative aspect-video rounded-xl bg-gradient-to-br from-blue-900/60 via-indigo-950 to-purple-900/60 border border-white/10 flex flex-col items-center justify-center overflow-hidden mb-4">
+                                <div class="w-14 h-14 rounded-2xl bg-red-600/90 flex items-center justify-center shadow-lg shadow-red-600/40">
+                                    <i class="fa-solid fa-play text-white text-xl ml-1"></i>
+                                </div>
+                                <span class="mt-3 text-xs font-semibold tracking-wider uppercase text-blue-200/90">Ortak Üretim Stüdyosu</span>
+                                <div class="absolute bottom-0 inset-x-0 h-1.5 bg-white/10">
+                                    <div class="w-2/3 h-full bg-gradient-to-r from-blue-500 via-purple-500 to-red-500"></div>
+                                </div>
+                            </div>
+                            <div class="space-y-2.5">
+                                <div class="flex items-center justify-between text-xs text-slate-400">
+                                    <span class="flex items-center gap-1.5 text-emerald-400 font-medium">
+                                        <i class="fa-solid fa-circle-check"></i> Sorumlu & Planlı Üretim
+                                    </span>
+                                    <span>3 Eşit Kurucu</span>
+                                </div>
+                                <div class="h-6 rounded-lg timeline-bar bg-slate-900/90 border border-white/5 flex items-center px-2 gap-1.5">
+                                    <span class="h-3.5 w-1/3 rounded bg-blue-500/60"></span>
+                                    <span class="h-3.5 w-1/4 rounded bg-purple-500/60"></span>
+                                    <span class="h-3.5 w-1/5 rounded bg-cyan-500/60"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- BÖLÜM 1: NEDEN BİZE İZİN VERMELİSİNİZ? (EN ÖNEMLİ BÖLÜM)          -->
+        <!-- ================================================================= -->
+        <section id="neden-izin" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto scroll-mt-20">
+            <!-- Bölüm Üst Başlığı ve İsmail Bey'e Doğrudan Hitap -->
+            <div class="text-center max-w-3xl mx-auto mb-14 reveal">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-xs font-bold uppercase tracking-widest mb-4">
+                    <i class="fa-solid fa-star text-blue-400"></i>
+                    <span>Bölüm 01 • En Önemli Değerlendirme</span>
+                </div>
+                <h2 class="font-heading font-extrabold text-3xl sm:text-4xl lg:text-5xl text-white tracking-tight mb-5">
+                    Neden Bize <span class="text-gradient-primary">İzin Vermelisiniz?</span>
+                </h2>
+                <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+                    Sayın <strong class="text-white">İsmail Bey</strong>, bir baba olarak bu fikre temkinli yaklaşmanızı ve bizim için en doğrusunu düşünmenizi çok iyi anlıyoruz. Bu kanalı açmak istememizin arkasında abartılı hayaller değil, bize gerçek hayatta da fayda sağlayacak <strong class="text-blue-300">7 somut ve mantıklı neden</strong> var:
+                </p>
+            </div>
+
+            <!-- 7 Mantıklı Neden Kartları (Düzenli ve Okunaklı Grid) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                <!-- Neden 1: Takım Olmak -->
+                <div class="glass-card rounded-3xl p-7 relative overflow-hidden reveal">
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="w-12 h-12 rounded-2xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300 text-xl">
+                            <i class="fa-solid fa-people-group"></i>
+                        </div>
+                        <span class="font-mono text-xs font-bold text-blue-400 bg-blue-500/10 px-3 py-1 rounded-full border border-blue-400/20">01 / 07</span>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-white mb-3">
+                        Birlikte çalışmayı ve takım olmayı öğreneceğiz.
+                    </h3>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        İsmail Bey, üç arkadaş olarak ortak bir hedef etrafında buluşacağız. Fikir ayrılıklarını konuşarak çözmeyi, birbirimizi dinlemeyi ve tek başımıza değil bir ekip olarak hareket etmeyi deneyimleyeceğiz.
+                    </p>
+                </div>
+
+                <!-- Neden 2: Dijital Beceriler -->
+                <div class="glass-card rounded-3xl p-7 relative overflow-hidden reveal">
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300 text-xl">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                        <span class="font-mono text-xs font-bold text-indigo-400 bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-400/20">02 / 07</span>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-white mb-3">
+                        Video montajı, kurgu ve tasarım gibi dijital beceriler kazanacağız.
+                    </h3>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Teknolojiyi sadece oyun oynamak için değil; video kesme, ses düzenleme, kapak görseli tasarlama ve bilgisayar programlarını verimli kullanma gibi geleceğimizde işimize yarayacak pratik beceriler edinmek için kullanacağız.
+                    </p>
+                </div>
+
+                <!-- Neden 3: Yaratıcılık -->
+                <div class="glass-card rounded-3xl p-7 relative overflow-hidden reveal">
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="w-12 h-12 rounded-2xl bg-purple-500/20 border border-purple-400/30 flex items-center justify-center text-purple-300 text-xl">
+                            <i class="fa-solid fa-lightbulb"></i>
+                        </div>
+                        <span class="font-mono text-xs font-bold text-purple-400 bg-purple-500/10 px-3 py-1 rounded-full border border-purple-400/20">03 / 07</span>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-white mb-3">
+                        Yaratıcılığımızı geliştireceğiz.
+                    </h3>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Her video için "Nasıl daha anlaşılır ve keyifli bir içerik üretebiliriz?" diye düşüneceğiz. Yeni fikirler bulmak, senaryo kurgulamak ve kendimizi doğru ifade etmek düşünme becerimizi güçlendirecek.
+                    </p>
+                </div>
+
+                <!-- Neden 4: Sorumluluk ve İş Bölümü -->
+                <div class="glass-card rounded-3xl p-7 relative overflow-hidden reveal">
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-300 text-xl">
+                            <i class="fa-solid fa-list-check"></i>
+                        </div>
+                        <span class="font-mono text-xs font-bold text-cyan-400 bg-cyan-500/10 px-3 py-1 rounded-full border border-cyan-400/20">04 / 07</span>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-white mb-3">
+                        Sorumluluk almayı ve iş bölümü yapmayı öğreneceğiz.
+                    </h3>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Her birimizin kanalda net bir görevi olacak. Üzerimize aldığımız işi zamanında tamamlamayı, arkadaşlarımıza karşı verdiğimiz sözü tutmayı ve planlı çalışmayı yaşayarak öğreneceğiz.
+                    </p>
+                </div>
+
+                <!-- Neden 5: Ders Anlatım Videoları -->
+                <div class="glass-card rounded-3xl p-7 relative overflow-hidden reveal">
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300 text-xl">
+                            <i class="fa-solid fa-book-open-reader"></i>
+                        </div>
+                        <span class="font-mono text-xs font-bold text-sky-400 bg-sky-500/10 px-3 py-1 rounded-full border border-sky-400/20">05 / 07</span>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-white mb-3">
+                        Bazen ders anlatım videoları hazırlayarak öğrendiklerimizi pekiştireceğiz.
+                    </h3>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Bir konuyu başkasına anlatabilmek için önce bizim çok iyi öğrenmemiz gerekir. Zaman zaman hazırlayacağımız kısa matematik, İngilizce ve okul dersi videoları sayesinde kendi bilgilerimizi de kalıcı hale getireceğiz.
+                    </p>
+                </div>
+
+                <!-- Neden 6: Okul ve Ders Önceliği -->
+                <div class="glass-card rounded-3xl p-7 relative overflow-hidden border-emerald-500/30 reveal">
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300 text-xl">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </div>
+                        <span class="font-mono text-xs font-bold text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-400/20">06 / 07 • Öncelik</span>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-white mb-3">
+                        Okul ve derslerimizi öncelikli tutacağız.
+                    </h3>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        İsmail Bey, bu konuda size açıkça söz veriyoruz: Kanal bizim için hiçbir zaman okulun, ödevlerin veya sınavların önüne geçmeyecek. Çekim ve kurguları yalnızca derslerimizi tamamladığımız boş vakitlerde yapacağız.
+                    </p>
+                </div>
+
+                <!-- Neden 7: Bilinçli ve Güvenli İnternet (Tam Genişlikli Vurgu Kartı) -->
+                <div class="md:col-span-2 lg:col-span-3 glass-card rounded-3xl p-7 sm:p-8 relative overflow-hidden border-blue-400/30 reveal">
+                    <div class="flex flex-col md:flex-row md:items-center gap-6">
+                        <div class="w-14 h-14 shrink-0 rounded-2xl bg-gradient-to-br from-blue-600/30 to-purple-600/30 border border-blue-400/35 flex items-center justify-center text-blue-300 text-2xl">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex flex-wrap items-center gap-3 mb-2">
+                                <span class="font-mono text-xs font-bold text-blue-300 bg-blue-500/15 px-3 py-1 rounded-full border border-blue-400/25">07 / 07 • Dijital Bilinç</span>
+                                <h3 class="font-heading font-bold text-xl sm:text-2xl text-white">
+                                    İnterneti daha bilinçli ve güvenli kullanmayı öğreneceğiz.
+                                </h3>
+                            </div>
+                            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                                Dijital dünyada özel hayatın gizliliğini korumayı, saygılı iletişim kurmayı, telif haklarına dikkat etmeyi ve interneti amaçsızca gezinmek yerine üretken bir araç olarak kullanmayı sizin de bilginiz ve rehberliğiniz dahilinde öğreneceğiz.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- BÖLÜM 2: KİŞİLER VE KADROSU (ÜÇ EŞİT KURUCU ÜYE VE GÖREVLERİ)      -->
+        <!-- ================================================================= -->
+        <section id="ekip" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto scroll-mt-20">
+            <!-- Bölüm Üst Başlığı -->
+            <div class="text-center max-w-3xl mx-auto mb-12 reveal">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-500/15 border border-purple-400/30 text-purple-300 text-xs font-bold uppercase tracking-widest mb-4">
+                    <svg class="w-4 h-4 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span>Bölüm 02 • Eşit Ortaklık ve İş Bölümü</span>
+                </div>
+                <h2 class="font-heading font-extrabold text-3xl sm:text-4xl lg:text-5xl text-white tracking-tight mb-5">
+                    Kişiler ve <span class="text-gradient-primary">Kadrosu</span>
+                </h2>
+                <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+                    Bu kanal tek bir kişinin değil, üç yakın arkadaşın ortak emeğidir. Ekibimizde herhangi bir üstünlük yoktur; <strong class="text-white">üçümüz de eşit derecede önemliyiz, eşit söz hakkına ve net görev sorumluluklarına sahibiz.</strong>
+                </p>
+            </div>
+
+            <!-- Görsel Eşitlik ve İş Bölümü Şeması -->
+            <div class="glass-panel rounded-2xl p-6 mb-10 border border-indigo-500/25 reveal">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span>
+                        <h3 class="font-heading font-bold text-sm sm:text-base text-white tracking-wide uppercase">
+                            Eşit Yetki ve Rol Dağılımı Şeması (%100 Ortak Emek)
+                        </h3>
+                    </div>
+                    <span class="text-xs font-mono text-indigo-300 bg-indigo-500/15 px-3 py-1 rounded-full border border-indigo-400/25 self-start sm:self-auto">
+                        3 Eşit Kurucu Ortak • %33.3 × 3
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="p-3 rounded-xl bg-blue-500/10 border border-blue-400/25 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-blue-600 text-white font-heading font-bold text-xs flex items-center justify-center">T</span>
+                            <div>
+                                <p class="text-white font-heading font-bold text-sm leading-tight">Talha</p>
+                                <p class="text-blue-300 text-[11px]">Eğitim & Bilgi Planlama</p>
+                            </div>
+                        </div>
+                        <span class="font-mono font-bold text-xs text-blue-300 bg-blue-500/20 px-2 py-0.5 rounded">%33.3</span>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-400/25 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-heading font-bold text-xs flex items-center justify-center">YE</span>
+                            <div>
+                                <p class="text-white font-heading font-bold text-sm leading-tight">Yunus Emre</p>
+                                <p class="text-indigo-300 text-[11px]">Yönetim & Kanal Düzeni</p>
+                            </div>
+                        </div>
+                        <span class="font-mono font-bold text-xs text-indigo-300 bg-indigo-500/20 px-2 py-0.5 rounded">%33.3</span>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-purple-500/10 border border-purple-400/25 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-purple-600 text-white font-heading font-bold text-xs flex items-center justify-center">F</span>
+                            <div>
+                                <p class="text-white font-heading font-bold text-sm leading-tight">Feyza</p>
+                                <p class="text-purple-300 text-[11px]">Kurgu & Yaratıcı Konsept</p>
+                            </div>
+                        </div>
+                        <span class="font-mono font-bold text-xs text-purple-300 bg-purple-500/20 px-2 py-0.5 rounded">%33.3</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Üç Kurucu Üye Profil Kartları -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-7 items-stretch">
+
+                <!-- KART 1: TALHA -->
+                <article class="glass-card rounded-3xl p-7 sm:p-8 relative overflow-hidden group flex flex-col justify-between reveal">
+                    <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-blue-500 via-cyan-400 to-blue-600"></div>
+
+                    <div>
+                        <div class="flex items-start justify-between gap-4 mb-6">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center text-white font-heading font-extrabold text-2xl shadow-lg shadow-blue-500/30 group-hover:scale-105 group-hover:rotate-2 transition-all duration-300">
+                                T
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-xs font-bold">
+                                <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+                                Eşit Kurucu Ortak • %33.3
+                            </span>
+                        </div>
+
+                        <div class="mb-6">
+                            <h3 class="font-heading font-extrabold text-2xl sm:text-3xl text-white mb-1">
+                                Talha
+                            </h3>
+                            <p class="text-cyan-300 font-medium text-sm">
+                                Kanalın Kurucu Üyesi • Eğitim ve İçerik Planlama Sorumlusu
+                            </p>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 pb-2 border-b border-white/10">
+                            <span>Sorumluluk ve Görevleri</span>
+                            <span class="text-blue-400">3 Temel Görev</span>
+                        </div>
+
+                        <ul class="space-y-3">
+                            <!-- Görev 1: Kitap İkonu -->
+                            <li class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/[0.03] hover:bg-blue-500/10 border border-white/10 hover:border-blue-400/30 transition-all duration-300">
+                                <div class="w-9 h-9 shrink-0 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300 mt-0.5">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                    </svg>
+                                </div>
+                                <span class="text-slate-200 text-sm leading-relaxed">
+                                    Ders anlatım videolarındaki ders bilgilerini hazırlamak.
+                                </span>
+                            </li>
+
+                            <!-- Görev 2: Doğrulama Rozeti İkonu -->
+                            <li class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/[0.03] hover:bg-blue-500/10 border border-white/10 hover:border-blue-400/30 transition-all duration-300">
+                                <div class="w-9 h-9 shrink-0 rounded-xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-300 mt-0.5">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                    </svg>
+                                </div>
+                                <span class="text-slate-200 text-sm leading-relaxed">
+                                    Ders içeriklerinin doğruluğuyla ilgilenmek.
+                                </span>
+                            </li>
+
+                            <!-- Görev 3: Takvim / Planlama İkonu -->
+                            <li class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/[0.03] hover:bg-blue-500/10 border border-white/10 hover:border-blue-400/30 transition-all duration-300">
+                                <div class="w-9 h-9 shrink-0 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300 mt-0.5">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                    </svg>
+                                </div>
+                                <span class="text-slate-200 text-sm leading-relaxed">
+                                    Eğitim videolarının konu planlamasını yapmak.
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+                        <span>Ortak Karar Yetkisi</span>
+                        <span class="text-blue-300 font-semibold">Yunus Emre & Feyza ile Eşit</span>
+                    </div>
+                </article>
+
+                <!-- KART 2: YUNUS EMRE -->
+                <article class="glass-card rounded-3xl p-7 sm:p-8 relative overflow-hidden group flex flex-col justify-between reveal">
+                    <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-indigo-500 via-blue-500 to-purple-500"></div>
+
+                    <div>
+                        <div class="flex items-start justify-between gap-4 mb-6">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-600 flex items-center justify-center text-white font-heading font-extrabold text-xl shadow-lg shadow-indigo-500/30 group-hover:scale-105 group-hover:-rotate-2 transition-all duration-300">
+                                YE
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-xs font-bold">
+                                <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
+                                Eşit Kurucu Ortak • %33.3
+                            </span>
+                        </div>
+
+                        <div class="mb-6">
+                            <h3 class="font-heading font-extrabold text-2xl sm:text-3xl text-white mb-1">
+                                Yunus Emre
+                            </h3>
+                            <p class="text-indigo-300 font-medium text-sm">
+                                Kanalın Kurucu Üyesi • Yönetim ve Düzen Sorumlusu
+                            </p>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 pb-2 border-b border-white/10">
+                            <span>Sorumluluk ve Görevleri</span>
+                            <span class="text-indigo-400">3 Temel Görev</span>
+                        </div>
+
+                        <ul class="space-y-3">
+                            <!-- Görev 1: Düzen / Grid İkonu -->
+                            <li class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/[0.03] hover:bg-indigo-500/10 border border-white/10 hover:border-indigo-400/30 transition-all duration-300">
+                                <div class="w-9 h-9 shrink-0 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300 mt-0.5">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
+                                    </svg>
+                                </div>
+                                <span class="text-slate-200 text-sm leading-relaxed">
+                                    Kanalın genel düzenini sağlamak.
+                                </span>
+                            </li>
+
+                            <!-- Görev 2: Yönetim Paneli / Sliders İkonu -->
+                            <li class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/[0.03] hover:bg-indigo-500/10 border border-white/10 hover:border-indigo-400/30 transition-all duration-300">
+                                <div class="w-9 h-9 shrink-0 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300 mt-0.5">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                                    </svg>
+                                </div>
+                                <span class="text-slate-200 text-sm leading-relaxed">
+                                    Kanalın yönetimi ve düzenlenmesiyle ilgilenmek.
+                                </span>
+                            </li>
+
+                            <!-- Görev 3: Düzenli İlerleme İkonu -->
+                            <li class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/[0.03] hover:bg-indigo-500/10 border border-white/10 hover:border-indigo-400/30 transition-all duration-300">
+                                <div class="w-9 h-9 shrink-0 rounded-xl bg-violet-500/20 border border-violet-400/30 flex items-center justify-center text-violet-300 mt-0.5">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                    </svg>
+                                </div>
+                                <span class="text-slate-200 text-sm leading-relaxed">
+                                    Kanalın içeriklerinin düzenli ilerlemesine yardımcı olmak.
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+                        <span>Ortak Karar Yetkisi</span>
+                        <span class="text-indigo-300 font-semibold">Talha & Feyza ile Eşit</span>
+                    </div>
+                </article>
+
+                <!-- KART 3: FEYZA -->
+                <article class="glass-card rounded-3xl p-7 sm:p-8 relative overflow-hidden group flex flex-col justify-between reveal">
+                    <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-purple-500 via-fuchsia-500 to-indigo-500"></div>
+
+                    <div>
+                        <div class="flex items-start justify-between gap-4 mb-6">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-600 to-indigo-600 flex items-center justify-center text-white font-heading font-extrabold text-2xl shadow-lg shadow-purple-500/30 group-hover:scale-105 group-hover:rotate-2 transition-all duration-300">
+                                F
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-500/15 border border-purple-400/30 text-purple-300 text-xs font-bold">
+                                <span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>
+                                Eşit Kurucu Ortak • %33.3
+                            </span>
+                        </div>
+
+                        <div class="mb-6">
+                            <h3 class="font-heading font-extrabold text-2xl sm:text-3xl text-white mb-1">
+                                Feyza
+                            </h3>
+                            <p class="text-purple-300 font-medium text-sm">
+                                Kanalın Kurucu Üyesi • Kurgu ve Yaratıcı Konsept Sorumlusu
+                            </p>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 pb-2 border-b border-white/10">
+                            <span>Sorumluluk ve Görevleri</span>
+                            <span class="text-purple-400">4 Temel Görev</span>
+                        </div>
+
+                        <ul class="space-y-2.5">
+                            <!-- Görev 1: Makas / Video Kurgu İkonu -->
+                            <li class="flex items-start gap-3.5 p-3 rounded-2xl bg-white/[0.03] hover:bg-purple-500/10 border border-white/10 hover:border-purple-400/30 transition-all duration-300">
+                                <div class="w-9 h-9 shrink-0 rounded-xl bg-purple-500/20 border border-purple-400/30 flex items-center justify-center text-purple-300 mt-0.5">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="6" cy="6" r="3" />
+                                        <circle cx="6" cy="18" r="3" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12" />
+                                    </svg>
+                                </div>
+                                <span class="text-slate-200 text-sm leading-relaxed">
+                                    Video kurgusuyla ilgilenmek.
+                                </span>
+                            </li>
+
+                            <!-- Görev 2: Ampul / Fikir İkonu -->
+                            <li class="flex items-start gap-3.5 p-3 rounded-2xl bg-white/[0.03] hover:bg-purple-500/10 border border-white/10 hover:border-purple-400/30 transition-all duration-300">
+                                <div class="w-9 h-9 shrink-0 rounded-xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-300 mt-0.5">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                                    </svg>
+                                </div>
+                                <span class="text-slate-200 text-sm leading-relaxed">
+                                    Video fikirleri üretmek.
+                                </span>
+                            </li>
+
+                            <!-- Görev 3: Yıldız / Konsept Geliştirme İkonu -->
+                            <li class="flex items-start gap-3.5 p-3 rounded-2xl bg-white/[0.03] hover:bg-purple-500/10 border border-white/10 hover:border-purple-400/30 transition-all duration-300">
+                                <div class="w-9 h-9 shrink-0 rounded-xl bg-fuchsia-500/20 border border-fuchsia-400/30 flex items-center justify-center text-fuchsia-300 mt-0.5">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                                    </svg>
+                                </div>
+                                <span class="text-slate-200 text-sm leading-relaxed">
+                                    Yeni içerik konseptleri geliştirmek.
+                                </span>
+                            </li>
+
+                            <!-- Görev 4: Kamera / Yaratıcı Yön Planlama İkonu -->
+                            <li class="flex items-start gap-3.5 p-3 rounded-2xl bg-white/[0.03] hover:bg-purple-500/10 border border-white/10 hover:border-purple-400/30 transition-all duration-300">
+                                <div class="w-9 h-9 shrink-0 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300 mt-0.5">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                    </svg>
+                                </div>
+                                <span class="text-slate-200 text-sm leading-relaxed">
+                                    Videoların yaratıcı yönünü planlamak.
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+                        <span>Ortak Karar Yetkisi</span>
+                        <span class="text-purple-300 font-semibold">Talha & Yunus Emre ile Eşit</span>
+                    </div>
+                </article>
+
+            </div>
+
+            <!-- Eşitlik Vurgusu Alt Bilgi Şeridi -->
+            <div class="mt-8 glass-panel rounded-2xl p-5 border border-indigo-500/25 flex flex-col sm:flex-row items-center justify-center gap-3 text-center sm:text-left reveal">
+                <svg class="w-6 h-6 shrink-0 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+                </svg>
+                <p class="text-slate-200 text-sm sm:text-base">
+                    <strong class="text-white">Ortak İlke:</strong> Talha, Yunus Emre ve Feyza kanalın eşit derecede önemli üç kurucusudur; görev dağılımı işleri düzenli yürütmek içindir, tüm kararlar birlikte alınır.
+                </p>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- BÖLÜM 3: KANALDA NE TARZ İÇERİKLER OLACAK?                        -->
+        <!-- ================================================================= -->
+        <section id="icerikler" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto scroll-mt-20">
+            <div class="text-center max-w-3xl mx-auto mb-12 reveal">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-bold uppercase tracking-widest mb-4">
+                    <i class="fa-solid fa-clapperboard text-cyan-400"></i>
+                    <span>Bölüm 03 • Yayın Konsepti</span>
+                </div>
+                <h2 class="font-heading font-extrabold text-3xl sm:text-4xl lg:text-5xl text-white tracking-tight mb-5">
+                    Kanalda Ne Tarz <span class="text-gradient-primary">İçerikler Olacak?</span>
+                </h2>
+                <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+                    Kanalımızın ana odak noktası arkadaşlığımızı ve takım oyunumuzu yansıtan <strong class="text-white">oyun videoları</strong> olacak. Bunun yanında, öğrendiklerimizi pekiştirmek için <strong class="text-white">zaman zaman ders anlatım videoları</strong> da yayınlayacağız.
+                </p>
+            </div>
+
+            <!-- İnteraktif Kategori Filtre Butonları -->
+            <div class="flex flex-wrap items-center justify-center gap-3 mb-10 reveal">
+                <button onclick="filterContent('all', this)" class="filter-btn active px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg shadow-blue-600/25 transition-all">
+                    Tüm İçerik Planı
+                </button>
+                <button onclick="filterContent('oyun', this)" class="filter-btn px-5 py-2.5 rounded-xl text-sm font-semibold bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 transition-all">
+                    <i class="fa-solid fa-gamepad text-blue-400 mr-1.5"></i> Oyun Videoları (Ağırlıklı)
+                </button>
+                <button onclick="filterContent('ders', this)" class="filter-btn px-5 py-2.5 rounded-xl text-sm font-semibold bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 transition-all">
+                    <i class="fa-solid fa-book text-purple-400 mr-1.5"></i> Ders Anlatım Videoları
+                </button>
+            </div>
+
+            <!-- İki Ana Kategori Kartı -->
+            <div id="content-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+
+                <!-- Kategori 1: OYUN VİDEOLARI (Ağırlıklı İçerik) -->
+                <div id="card-oyun" class="lg:col-span-7 glass-card rounded-3xl p-7 sm:p-9 border-blue-500/35 flex flex-col justify-between reveal">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                            <div class="flex items-center gap-3.5">
+                                <div class="p-3.5 rounded-2xl bg-blue-600/20 border border-blue-400/35 text-blue-400 text-2xl">
+                                    <i class="fa-solid fa-gamepad"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-heading font-extrabold text-2xl text-white">
+                                        OYUN VİDEOLARI
+                                    </h3>
+                                    <p class="text-blue-300 text-xs sm:text-sm font-medium">
+                                        Takım Ruhu ve Eğlence Odaklı
+                                    </p>
+                                </div>
+                            </div>
+                            <span class="px-3.5 py-1.5 rounded-full bg-blue-500/20 border border-blue-400/40 text-blue-200 text-xs font-bold uppercase tracking-wider">
+                                ★ Kanalın Ağırlıklı İçeriği
+                            </span>
+                        </div>
+
+                        <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+                            Kanalımızın temelini üçümüzün birlikte oynadığı, strateji kurduğu ve keyifli vakit geçirdiği saygılı, temiz dilli oyun içerikleri oluşturacak:
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div class="flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
+                                <i class="fa-solid fa-cubes text-emerald-400 text-base"></i>
+                                <span class="text-white font-medium text-sm sm:text-base">Minecraft</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
+                                <i class="fa-solid fa-shapes text-blue-400 text-base"></i>
+                                <span class="text-white font-medium text-sm sm:text-base">Roblox</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
+                                <i class="fa-solid fa-user-group text-cyan-400 text-base"></i>
+                                <span class="text-white font-medium text-sm sm:text-base">Birlikte oynanan oyunlar</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
+                                <i class="fa-solid fa-trophy text-amber-400 text-base"></i>
+                                <span class="text-white font-medium text-sm sm:text-base">Oyun meydan okumaları</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
+                                <i class="fa-solid fa-face-laugh-beam text-purple-400 text-base"></i>
+                                <span class="text-white font-medium text-sm sm:text-base">Eğlenceli oyun anları</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
+                                <i class="fa-solid fa-compass text-sky-400 text-base"></i>
+                                <span class="text-white font-medium text-sm sm:text-base">Oyun rehberleri</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-7 pt-5 border-t border-white/10">
+                        <div class="flex justify-between text-xs font-medium text-slate-400 mb-2">
+                            <span>Kanal Yayın Dağılımındaki Yeri</span>
+                            <span class="text-blue-400 font-bold">Ana İçerik Kategorisi</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                            <div class="w-3/4 h-full bg-gradient-to-r from-blue-500 to-cyan-400 rounded-full"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kategori 2: DERS ANLATIM VİDEOLARI (Zaman Zaman Yayınlanacak) -->
+                <div id="card-ders" class="lg:col-span-5 glass-card rounded-3xl p-7 sm:p-9 border-purple-500/35 flex flex-col justify-between reveal">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                            <div class="flex items-center gap-3.5">
+                                <div class="p-3.5 rounded-2xl bg-purple-600/20 border border-purple-400/35 text-purple-400 text-2xl">
+                                    <i class="fa-solid fa-graduation-cap"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-heading font-extrabold text-xl sm:text-2xl text-white">
+                                        DERS ANLATIM VİDEOLARI
+                                    </h3>
+                                    <p class="text-purple-300 text-xs sm:text-sm font-medium">
+                                        Bilgi Paylaşımı ve Tekrar
+                                    </p>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1.5 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-200 text-xs font-bold">
+                                Zaman Zaman Yayınlanacak
+                            </span>
+                        </div>
+
+                        <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+                            Oyun videolarının yanında, okul derslerimizi tekrar etmek ve kendi yaş grubumuza faydalı olmak için ara sıra kısa eğitim videoları hazırlayacağız:
+                        </p>
+
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
+                                <i class="fa-solid fa-square-root-variable text-purple-400 text-base"></i>
+                                <span class="text-white font-medium text-sm sm:text-base">Matematik konu anlatımları</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
+                                <i class="fa-solid fa-language text-indigo-400 text-base"></i>
+                                <span class="text-white font-medium text-sm sm:text-base">İngilizce konu anlatımları</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
+                                <i class="fa-solid fa-book-bookmark text-blue-400 text-base"></i>
+                                <span class="text-white font-medium text-sm sm:text-base">Diğer okul dersleri</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
+                                <i class="fa-solid fa-pen-to-square text-cyan-400 text-base"></i>
+                                <span class="text-white font-medium text-sm sm:text-base">Eğlenceli soru çözümleri</span>
+                            </div>
+                            <div class="flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
+                                <i class="fa-solid fa-stopwatch text-emerald-400 text-base"></i>
+                                <span class="text-white font-medium text-sm sm:text-base">Kısa ve anlaşılır eğitim videoları</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-7 pt-5 border-t border-white/10">
+                        <div class="flex justify-between text-xs font-medium text-slate-400 mb-2">
+                            <span>Kanal Yayın Dağılımındaki Yeri</span>
+                            <span class="text-purple-400 font-bold">Destekleyici Eğitim İçeriği</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                            <div class="w-1/4 h-full bg-gradient-to-r from-purple-500 to-indigo-400 rounded-full"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- BÖLÜM 4: KAPANIŞ (BÜYÜK VE ETKİLEYİCİ SON BÖLÜM)                  -->
+        <!-- ================================================================= -->
+        <section id="kapanis" class="pt-12 pb-24 sm:pt-16 sm:pb-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto scroll-mt-20">
+            <div class="relative rounded-[2rem] p-8 sm:p-14 lg:p-20 overflow-hidden border border-purple-500/35 shadow-2xl reveal"
+                 style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(23, 18, 54, 0.96) 50%, rgba(10, 15, 30, 0.98) 100%);">
+                
+                <div class="absolute -top-24 -right-24 w-80 h-80 bg-purple-600/25 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-blue-600/25 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 max-w-4xl mx-auto text-center space-y-8">
+                    <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/5 border border-white/15 text-blue-300 text-xs sm:text-sm font-semibold tracking-wider uppercase">
+                        <i class="fa-brands fa-youtube text-red-500 text-base"></i>
+                        <span>Talha • Yunus Emre • Feyza</span>
+                    </div>
+
+                    <!-- İstenen Tam Başlık -->
+                    <h2 class="font-heading font-extrabold text-3xl sm:text-5xl lg:text-[3.4rem] leading-[1.15] tracking-tight text-white">
+                        İSMAİL BEY, <span class="text-gradient-primary">BİZE BİR ŞANS VERİR MİSİNİZ?</span>
+                    </h2>
+
+                    <!-- İstenen Tam Metin -->
+                    <p class="text-slate-200 text-lg sm:text-xl lg:text-2xl leading-relaxed font-normal max-w-3xl mx-auto">
+                        "Bu projeyi sadece video çekmek için değil, birlikte üretmek, öğrenmek ve kendimizi geliştirmek için istiyoruz. Fikrimizi dinlediğiniz ve bize zaman ayırdığınız için teşekkür ederiz, İsmail Bey."
+                    </p>
+
+                    <!-- İsmail Bey İçin Etkileşimli Onay / Yanıt Butonları -->
+                    <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
+                        <button id="approve-btn" onclick="showApprovalFeedback()" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl font-heading font-bold text-base text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 shadow-xl shadow-purple-600/30 transition-all hover:scale-[1.03] active:scale-95">
+                            <i class="fa-solid fa-circle-check text-lg"></i>
+                            <span>Fikrinizi Beğendim, Şans Veriyorum</span>
+                        </button>
+                        <a href="#neden-izin" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl font-medium text-sm sm:text-base text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-all">
+                            <i class="fa-solid fa-arrow-up"></i>
+                            <span>1. Bölüme Dön</span>
+                        </a>
+                    </div>
+
+                    <!-- Onay Tıklandığında Açılan Zarif Tebrik Kutusu -->
+                    <div id="approval-banner" class="hidden mt-6 p-6 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-100 max-w-2xl mx-auto transition-all">
+                        <div class="flex items-center justify-center gap-3 text-lg font-heading font-bold text-emerald-300 mb-1.5">
+                            <i class="fa-solid fa-champagne-glasses"></i>
+                            <span>Çok Teşekkür Ederiz İsmail Bey!</span>
+                        </div>
+                        <p class="text-sm sm:text-base text-emerald-100/90">
+                            Güveninizi boşa çıkarmayacağız. Okul ve derslerimizi her zaman ön planda tutarak en güzel projeleri birlikte üreteceğiz! — <strong>Talha, Yunus Emre ve Feyza</strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Minimal Alt Bilgi -->
+    <footer class="border-t border-white/10 py-6 px-4 text-center text-xs sm:text-sm text-slate-500">
+        <p>Talha, Yunus Emre ve Feyza tarafından İsmail Bey için özenle hazırlanmıştır.</p>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT: Menü, Animasyonlar, İçerik Filtreleme ve Etkileşim        -->
+    <!-- ===================================================================== -->
+    <script>
+        // 1. Mobil Menü Açma / Kapama Kontrolü
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = document.getElementById('menu-icon');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            const isHidden = mobileMenu.classList.toggle('hidden');
+            menuIcon.className = isHidden ? 'fa-solid fa-bars text-lg' : 'fa-solid fa-xmark text-lg';
+        });
+
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                menuIcon.className = 'fa-solid fa-bars text-lg';
+            });
+        });
+
+        // 2. Sayfa Kaydırıldıkça Kartların Yumuşak Görünmesi (Scroll Reveal)
+        const revealElements = document.querySelectorAll('.reveal');
+        
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('active');
+                    }, index * 50);
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -30px 0px'
+        });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // 3. Bölüm 3: Kanal İçerik Kategorileri İnteraktif Filtreleme
+        function filterContent(category, clickedBtn) {
+            const cardOyun = document.getElementById('card-oyun');
+            const cardDers = document.getElementById('card-ders');
+            const allButtons = document.querySelectorAll('.filter-btn');
+
+            allButtons.forEach(btn => {
+                btn.className = 'filter-btn px-5 py-2.5 rounded-xl text-sm font-semibold bg-white/5 text-slate-300 hover:bg-white/10 border border-white/10 transition-all';
+            });
+            clickedBtn.className = 'filter-btn active px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg shadow-blue-600/25 transition-all';
+
+            if (category === 'all') {
+                cardOyun.classList.remove('hidden', 'lg:col-span-12');
+                cardOyun.classList.add('lg:col-span-7');
+                cardDers.classList.remove('hidden', 'lg:col-span-12');
+                cardDers.classList.add('lg:col-span-5');
+            } else if (category === 'oyun') {
+                cardOyun.classList.remove('hidden', 'lg:col-span-7');
+                cardOyun.classList.add('lg:col-span-12');
+                cardDers.classList.add('hidden');
+            } else if (category === 'ders') {
+                cardDers.classList.remove('hidden', 'lg:col-span-5');
+                cardDers.classList.add('lg:col-span-12');
+                cardOyun.classList.add('hidden');
+            }
+        }
+
+        // 4. Kapanış Bölümü: İsmail Bey Onay Butonu ve Konfeti Kutlaması
+        function showApprovalFeedback() {
+            const banner = document.getElementById('approval-banner');
+            const btn = document.getElementById('approve-btn');
+            
+            banner.classList.remove('hidden');
+            btn.innerHTML = '<i class="fa-solid fa-heart text-red-400"></i> <span>Onayınız İçin Teşekkür Ederiz!</span>';
+            btn.classList.remove('from-blue-600', 'via-indigo-600', 'to-purple-600');
+            btn.classList.add('from-emerald-600', 'to-teal-600');
+            
+            launchConfetti();
+            banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function launchConfetti() {
+            const colors = ['#3b82f6', '#8b5cf6', '#06b6d4', '#10b981', '#f59e0b'];
+            for (let i = 0; i < 45; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece rounded-sm';
+                piece.style.left = Math.random() * 100 + 'vw';
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                piece.style.animationDelay = (Math.random() * 0.4) + 's';
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 4500);
+            }
+        }
+    </script>
 </body>
 </html>
