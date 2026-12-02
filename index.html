@@ -1,611 +1,496 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>SAN ANDREAS 3D: MOBILE CYBER ARSENAL</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GTA: Winter City</title>
 <style>
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-    -webkit-touch-callout: none;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-  html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: #7ec8f8;
-    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    touch-action: none;
-  }
-  #gameCanvas {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-    z-index: 1;
-    touch-action: none;
-  }
-  #hud {
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    pointer-events: none;
-  }
-  .interactive {
-    pointer-events: auto !important;
-    touch-action: none;
-  }
-  .top-bar {
-    position: absolute;
-    top: max(10px, env(safe-area-inset-top));
-    left: 12px;
-    right: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 8px;
-  }
-  .stat-card {
-    background: rgba(15, 23, 42, 0.72);
-    color: #fff;
-    border: 1px solid rgba(255,255,255,0.22);
-    border-radius: 10px;
-    padding: 6px 10px;
-    font-size: 12px;
-    line-height: 1.35;
-    backdrop-filter: blur(4px);
-  }
-  .hp-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 3px;
-  }
-  .hp-track {
-    width: 96px;
-    height: 8px;
-    background: rgba(255,255,255,0.2);
-    border-radius: 999px;
-    overflow: hidden;
-  }
-  .hp-fill {
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, #22c55e, #4ade80);
-  }
-  .stars {
-    color: #facc15;
-    font-weight: 700;
-    letter-spacing: 1px;
-  }
-  #bossBar {
-    position: absolute;
-    top: calc(max(10px, env(safe-area-inset-top)) + 64px);
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(320px, 76vw);
-    background: rgba(24, 12, 36, 0.82);
-    color: #fff;
-    border: 1px solid rgba(244, 63, 94, 0.65);
-    border-radius: 10px;
-    padding: 6px 10px;
-    display: none;
-    text-align: center;
-    font-size: 12px;
-  }
-  #bossBar .track {
-    height: 8px;
-    background: rgba(255,255,255,0.18);
-    border-radius: 999px;
-    overflow: hidden;
-    margin-top: 4px;
-  }
-  #bossBar .fill {
-    height: 100%;
-    width: 100%;
-    background: linear-gradient(90deg, #ef4444, #f97316);
-  }
-  #crosshair {
-    position: fixed;
-    left: 50%;
-    top: 50%;
-    width: 24px;
-    height: 24px;
-    transform: translate(-50%, -50%);
-    z-index: 22;
-    pointer-events: none;
-  }
-  #crosshair::before, #crosshair::after {
-    content: "";
-    position: absolute;
-    background: rgba(255, 255, 255, 0.92);
-    box-shadow: 0 0 4px rgba(0,0,0,0.75);
-  }
-  #crosshair::before {
-    left: 11px;
-    top: 0;
-    width: 2px;
-    height: 24px;
-  }
-  #crosshair::after {
-    top: 11px;
-    left: 0;
-    height: 2px;
-    width: 24px;
-  }
-  #scopeOverlay {
-    position: fixed;
-    inset: 0;
-    z-index: 15;
-    pointer-events: none;
-    display: none;
-    background: radial-gradient(circle at center, transparent 28%, rgba(0, 0, 0, 0.78) 68%);
-    border: 2px solid rgba(56, 189, 248, 0.55);
-  }
-  #joyBase {
-    position: fixed;
-    left: 22px;
-    bottom: max(22px, env(safe-area-inset-bottom));
-    width: 124px;
-    height: 124px;
-    border-radius: 50%;
-    background: rgba(15, 23, 42, 0.42);
-    border: 2px solid rgba(255,255,255,0.32);
-    z-index: 25;
-    pointer-events: auto;
-    touch-action: none;
-  }
-  #joyKnob {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 48px;
-    height: 48px;
-    margin-left: -24px;
-    margin-top: -24px;
-    border-radius: 50%;
-    background: rgba(56, 189, 248, 0.85);
-    border: 2px solid #fff;
-    pointer-events: none;
-  }
-  #wheelWrap {
-    position: fixed;
-    left: 20px;
-    bottom: max(20px, env(safe-area-inset-bottom));
-    width: 132px;
-    height: 132px;
-    border-radius: 50%;
-    background: rgba(15, 23, 42, 0.52);
-    border: 2px solid rgba(250, 204, 21, 0.65);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 26;
-    pointer-events: auto;
-    touch-action: none;
-  }
-  #wheelSvg {
-    width: 108px;
-    height: 108px;
-    transition: transform 0.04s linear;
-    pointer-events: none;
-  }
-  .action-cluster {
-    position: fixed;
-    right: 16px;
-    bottom: max(18px, env(safe-area-inset-bottom));
-    display: grid;
-    grid-template-columns: repeat(3, 62px);
-    gap: 8px;
-    z-index: 26;
-    pointer-events: none;
-  }
-  .btn-pad {
-    height: 54px;
-    border-radius: 14px;
-    border: 1.5px solid rgba(255,255,255,0.35);
-    background: rgba(15, 23, 42, 0.72);
-    color: #fff;
-    font-weight: 700;
-    font-size: 11px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    pointer-events: auto;
-    touch-action: none;
-  }
-  .btn-pad.active, .btn-pad:active {
-    background: rgba(14, 165, 233, 0.92);
-    transform: scale(0.96);
-  }
-  .btn-fire {
-    background: rgba(220, 38, 38, 0.85);
-    border-color: #fca5a5;
-  }
-  .btn-fire.active, .btn-fire:active {
-    background: rgba(239, 68, 68, 1);
-  }
-  .btn-turbo {
-    background: rgba(234, 88, 12, 0.85);
-    border-color: #fdba74;
-  }
-  #zoomBar {
-    position: fixed;
-    right: 16px;
-    top: calc(max(10px, env(safe-area-inset-top)) + 66px);
-    background: rgba(15, 23, 42, 0.72);
-    border: 1px solid rgba(255,255,255,0.25);
-    border-radius: 10px;
-    padding: 6px 8px;
-    color: #fff;
-    font-size: 11px;
-    z-index: 25;
-    pointer-events: auto;
-    touch-action: manipulation;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-  }
-  #zoomSlider {
-    width: 84px;
-    accent-color: #38bdf8;
-    touch-action: pan-x;
-  }
-  #weaponSelect {
-    max-width: 170px;
-    background: rgba(15, 23, 42, 0.85);
-    color: #fff;
-    border: 1px solid rgba(56, 189, 248, 0.65);
-    border-radius: 8px;
-    padding: 5px 6px;
-    font-size: 11px;
-    pointer-events: auto;
-  }
-  #toast {
-    position: fixed;
-    left: 50%;
-    bottom: 165px;
-    transform: translateX(-50%);
-    background: rgba(15, 23, 42, 0.86);
-    color: #f8fafc;
-    border: 1px solid rgba(56, 189, 248, 0.5);
-    padding: 6px 14px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-    z-index: 30;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.2s ease;
-    white-space: nowrap;
-  }
-  #startOverlay {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    background: linear-gradient(180deg, rgba(14, 116, 144, 0.92), rgba(15, 23, 42, 0.96));
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    color: #fff;
-    text-align: center;
-  }
-  #startOverlay.hidden {
-    display: none !important;
-    pointer-events: none !important;
-  }
-  #startBtn {
-    margin-top: 18px;
-    padding: 14px 34px;
-    font-size: 16px;
-    font-weight: 800;
-    color: #0f172a;
-    background: #38bdf8;
-    border: none;
-    border-radius: 14px;
-    box-shadow: 0 8px 24px rgba(56, 189, 248, 0.45);
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-</style>
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://unpkg.com/three@0.169.0/build/three.module.js"
-  }
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#9bd8ef;font-family:Arial,sans-serif;color:white}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+.logo{
+ position:absolute;top:20px;left:22px;font-size:23px;font-weight:900;
+ text-shadow:0 3px 8px #0009;letter-spacing:1px
 }
-</script>
+.logo span{color:#80f0ff}
+#mission{
+ position:absolute;top:72px;left:22px;background:#101c31d9;
+ border:1px solid #ffffff35;border-radius:12px;padding:12px 16px;
+ font-size:13px;line-height:1.6
+}
+#stats{
+ position:absolute;top:20px;right:20px;background:#101c31d9;
+ padding:12px 17px;border-radius:12px;text-align:right;
+ border:1px solid #ffffff35;font-size:13px;line-height:1.8
+}
+#help{
+ position:absolute;bottom:20px;left:50%;transform:translateX(-50%);
+ background:#101c31dd;padding:12px 18px;border-radius:12px;
+ text-align:center;font-size:12px;line-height:1.8;white-space:nowrap
+}
+#message{
+ position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);
+ font-size:25px;font-weight:900;text-shadow:0 3px 10px #000;
+ text-align:center;display:none
+}
+#crosshair{
+ position:absolute;top:50%;left:50%;width:7px;height:7px;
+ background:white;border-radius:50%;box-shadow:0 0 8px black;
+ transform:translate(-50%,-50%);display:none
+}
+#loading{
+ position:fixed;inset:0;background:#101c31;display:flex;
+ align-items:center;justify-content:center;z-index:10;
+ font-size:22px;font-weight:900
+}
+@media(max-width:600px){
+ .logo{font-size:17px;top:12px;left:12px}
+ #mission{top:50px;left:12px;font-size:11px}
+ #stats{top:12px;right:12px;font-size:11px}
+ #help{bottom:10px;font-size:10px;padding:9px}
+}
+</style>
 </head>
 <body>
-<canvas id="gameCanvas"></canvas>
-<div id="scopeOverlay"></div>
-<div id="crosshair"></div>
-<div id="toast"></div>
+
+<div id="loading">🎄 WINTER CITY YÜKLENİYOR...</div>
 
 <div id="hud">
-  <div class="top-bar">
-    <div class="stat-card">
-      <div class="hp-row">
-        <span>CAN (ÖLÜMSÜZ)</span>
-        <div class="hp-track"><div class="hp-fill" id="hpFill"></div></div>
-        <span>100</span>
-      </div>
-      <div>
-        <span class="stars" id="starsText">☆ 0 YILDIZ</span>
-        <span id="killsText" style="margin-left:8px;">Öldürme: 0</span>
-      </div>
-      <div id="modeText" style="color:#7dd3fc; font-weight:600;">Yaya</div>
-    </div>
-
-    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
-      <select id="weaponSelect" class="interactive" aria-label="Silah Seç"></select>
-      <div class="stat-card" id="posText" style="font-size:11px; padding:4px 8px;">X: 0 | Z: 0</div>
-    </div>
-  </div>
-
-  <div id="bossBar">
-    <div id="bossName">BOSS</div>
-    <div class="track"><div class="fill" id="bossFill"></div></div>
-  </div>
-
-  <div id="zoomBar">
-    <span id="zoomLabel">DÜRBÜN: 1.0x</span>
-    <input id="zoomSlider" type="range" min="1" max="8" step="0.1" value="1" />
-  </div>
-
-  <div id="joyBase"><div id="joyKnob"></div></div>
-
-  <div id="wheelWrap">
-    <svg id="wheelSvg" viewBox="0 0 100 100">
-      <circle cx="50" cy="50" r="40" fill="none" stroke="#facc15" stroke-width="8" />
-      <circle cx="50" cy="50" r="10" fill="none" stroke="#facc15" stroke-width="4" />
-      <line x1="14" y1="50" x2="86" y2="50" stroke="#facc15" stroke-width="6" />
-      <line x1="50" y1="50" x2="50" y2="88" stroke="#facc15" stroke-width="6" />
-    </svg>
-  </div>
-
-  <div class="action-cluster" id="footControls">
-    <div class="btn-pad btn-fire" data-hold="fire">ATEŞ</div>
-    <div class="btn-pad" id="scope2xBtn">2X DÜRBÜN</div>
-    <div class="btn-pad" data-hold="jump">ZIPLA</div>
-    <div class="btn-pad" id="enterBtn">BİN / İN</div>
-    <div class="btn-pad" id="prevWepBtn">ÖNCEKİ SİLAH</div>
-    <div class="btn-pad" id="nextWepBtn">SONRAKİ SİLAH</div>
-  </div>
-
-  <div class="action-cluster" id="carControls" style="display:none;">
-    <div class="btn-pad" data-hold="fwd">İLERİ</div>
-    <div class="btn-pad" data-hold="rev">GERİ</div>
-    <div class="btn-pad btn-turbo" data-hold="turbo">TURBO</div>
-    <div class="btn-pad" id="exitCarBtn">İN</div>
-    <div class="btn-pad btn-fire" data-hold="fire">ATEŞ</div>
-    <div class="btn-pad" id="nextWepBtnCar">SİLAH</div>
-  </div>
-
-  <div class="action-cluster" id="planeControls" style="display:none;">
-    <div class="btn-pad" data-hold="fwd">GAZ</div>
-    <div class="btn-pad btn-turbo" data-hold="turbo">TURBO</div>
-    <div class="btn-pad" data-hold="up">YÜKSEL</div>
-    <div class="btn-pad" data-hold="down">ALÇAL</div>
-    <div class="btn-pad btn-fire" data-hold="fire">UÇAK ATEŞ</div>
-    <div class="btn-pad" id="exitPlaneBtn">İN</div>
-  </div>
+ <div class="logo">GTA: <span>WINTER CITY</span></div>
+ <div id="mission">
+  <b>❄️ KIŞ ŞEHRİNE HOŞ GELDİN!</b><br>
+  Şehri keşfetmeye başla.
+ </div>
+ <div id="stats">
+  <b>WINTER CITY</b><br>
+  <span id="mode">Yaya</span><br>
+  <span id="speed">Hız: 0 km/h</span>
+ </div>
+ <div id="message"></div>
+ <div id="crosshair"></div>
+ <div id="help">
+  <b>W A S D</b> Hareket / Sürüş
+  &nbsp; | &nbsp; <b>E</b> Arabaya bin / in
+  &nbsp; | &nbsp; <b>SHIFT</b> Koş
+  <br>
+  <b>Fareyi sürükle:</b> Kamerayı döndür
+  &nbsp; | &nbsp; <b>Fare tekerleği:</b> Yakınlaş / Uzaklaş
+ </div>
 </div>
 
-<div id="startOverlay">
-  <h1 style="margin:0; font-size:26px; letter-spacing:1px;">SAN ANDREAS 3D</h1>
-  <p style="margin:8px 0 0; max-width:340px; font-size:13px; color:#e0f2fe; line-height:1.45;">
-    Geniş şehir ve havaalanı pisti, 10 araba, 4 silahlı uçak, 24 silah, kesintisiz lazer ışını, sadece patlayıcı silahlarda patlama, 1.0x–8.0x dürbün, 100 HP ölümsüzlük ve her 5 öldürmede +1 yıldız.
-  </p>
-  <button id="startBtn" type="button">OYUNA BAŞLA</button>
-</div>
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+ }
+}
+</script>
 
 <script type="module">
-import * as THREE from 'three';
-
-const WORLD_HALF = 260;
-const INVINCIBLE_HP = 100;
-
-const WEAPONS = [
-  { id: 'pistol', name: '1. 9mm Tabanca', fireRate: 0.22, damage: 24, speed: 95, color: 0xfef08a, kind: 'bullet' },
-  { id: 'deagle', name: '2. Desert .50', fireRate: 0.34, damage: 48, speed: 115, color: 0xfbbf24, kind: 'bullet' },
-  { id: 'ak47', name: '3. AK-47', fireRate: 0.11, damage: 22, speed: 110, color: 0xf97316, kind: 'bullet' },
-  { id: 'm4', name: '4. M4 Siber Tüfek', fireRate: 0.09, damage: 20, speed: 120, color: 0x38bdf8, kind: 'bullet' },
-  { id: 'shotgun', name: '5. Pompalı Tüfek', fireRate: 0.62, damage: 18, pellets: 6, speed: 95, color: 0xfdba74, kind: 'bullet' },
-  { id: 'db_shotgun', name: '6. Çift Namlu Av', fireRate: 0.52, damage: 24, pellets: 7, speed: 100, color: 0xfca5a5, kind: 'bullet' },
-  { id: 'sniper', name: '7. Keskin Nişancı', fireRate: 0.85, damage: 140, speed: 180, color: 0x22d3ee, kind: 'bullet' },
-  { id: 'mp5', name: '8. MP5 Hafif', fireRate: 0.08, damage: 15, speed: 100, color: 0xa3e635, kind: 'bullet' },
-  { id: 'minigun', name: '9. Minigun', fireRate: 0.05, damage: 16, speed: 125, color: 0xfacc15, kind: 'bullet' },
-  { id: 'exp_minigun', name: '10. Patlayıcı Minigun 💥', fireRate: 0.12, damage: 55, speed: 115, color: 0xff5500, kind: 'explosive', blastRadius: 8 },
-  { id: 'rocket', name: '11. Roketatar 💥', fireRate: 0.75, damage: 180, speed: 68, color: 0xef4444, kind: 'explosive', blastRadius: 13 },
-  { id: 'homing', name: '12. Güdümlü Füze 💥', fireRate: 0.85, damage: 210, speed: 74, color: 0xf43f5e, kind: 'explosive', blastRadius: 15 },
-  { id: 'graviton', name: '13. Graviton Yıkım Topu 💥', fireRate: 0.95, damage: 260, speed: 62, color: 0xc084fc, kind: 'explosive', blastRadius: 18 },
-  { id: 'laser_beam', name: '14. Sürekli Lazer Işını', fireRate: 0.04, damage: 9, color: 0xff1e56, kind: 'beam' },
-  { id: 'doom_beam', name: '15. Kıyamet Işını', fireRate: 0.04, damage: 16, color: 0x00f5d4, kind: 'beam' },
-  { id: 'plasma_pistol', name: '16. Plazma Tabancası', fireRate: 0.24, damage: 36, speed: 95, color: 0x06b6d4, kind: 'plasma' },
-  { id: 'plasma_rifle', name: '17. Plazma Tüfeği', fireRate: 0.12, damage: 30, speed: 115, color: 0x3b82f6, kind: 'plasma' },
-  { id: 'railgun', name: '18. Raylı Tüfek', fireRate: 0.65, damage: 165, speed: 210, color: 0x67e8f9, kind: 'plasma' },
-  { id: 'tesla', name: '19. Tesla Yıldırım Topu', fireRate: 0.18, damage: 38, speed: 105, color: 0x818cf8, kind: 'plasma' },
-  { id: 'void_orb', name: '20. Hiçlik Küresi', fireRate: 0.45, damage: 75, speed: 78, color: 0xa855f7, kind: 'plasma' },
-  { id: 'cryo', name: '21. Buz / Kriyojenik', fireRate: 0.16, damage: 28, speed: 95, color: 0x7dd3fc, kind: 'plasma' },
-  { id: 'solar', name: '22. Güneş Patlaması Işını', fireRate: 0.04, damage: 13, color: 0xfde047, kind: 'beam' },
-  { id: 'arc_lance', name: '23. Ark Mızrağı', fireRate: 0.28, damage: 64, speed: 140, color: 0x2dd4bf, kind: 'plasma' },
-  { id: 'chrono', name: '24. Kronos Işını', fireRate: 0.04, damage: 14, color: 0xe879f9, kind: 'beam' }
-];
+import * as THREE from "three";
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x7ec8f8);
-scene.fog = new THREE.Fog(0x9bd6fb, 140, 420);
+scene.background = new THREE.Color(0x9bd8ef);
+scene.fog = new THREE.Fog(0x9bd8ef, 65, 190);
 
-const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.2, 650);
+const camera = new THREE.PerspectiveCamera(
+ 65, window.innerWidth/window.innerHeight, 0.1, 300
+);
 
-const renderer = new THREE.WebGLRenderer({
-  canvas: document.getElementById('gameCanvas'),
-  antialias: true,
-  powerPreference: 'high-performance'
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+// Işıklar
+scene.add(new THREE.HemisphereLight(0xe8f8ff,0x71829a,2));
+
+const sun = new THREE.DirectionalLight(0xfff1d5,2.2);
+sun.position.set(-35,60,-25);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-80;
+sun.shadow.camera.right=80;
+sun.shadow.camera.top=80;
+sun.shadow.camera.bottom=-80;
+scene.add(sun);
+
+// Malzemeler
+const mat=(color,roughness=1)=>new THREE.MeshStandardMaterial({color,roughness});
+const snowMat=mat(0xf1f8ff);
+const roadMat=mat(0x465365);
+const darkMat=mat(0x263347);
+const grassMat=mat(0xd9eddf);
+const colors=[0xff6b6b,0x65a9ed,0xffcf5c,0xb18bea,0x65cba0,0xf3a6c8];
+
+function box(parent,x,y,z,w,h,d,material){
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ parent.add(mesh);
+ return mesh;
+}
+
+function cylinder(parent,x,y,z,r1,r2,h,material,segments=12){
+ const mesh=new THREE.Mesh(
+  new THREE.CylinderGeometry(r1,r2,h,segments),material
+ );
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ parent.add(mesh);
+ return mesh;
+}
+
+// Zemin
+box(scene,0,-0.55,0,190,1,190,snowMat);
+
+// Yollar
+for(let z=-60;z<=60;z+=40){
+ box(scene,0,-0.035,z,190,0.12,13,roadMat);
+ for(let x=-85;x<90;x+=12){
+  box(scene,x,0.035,z,5,0.025,0.18,mat(0xf5f5e8));
+ }
+}
+for(let x=-60;x<=60;x+=40){
+ box(scene,x,-0.03,0,13,0.12,190,roadMat);
+ for(let z=-85;z<90;z+=12){
+  box(scene,x,0.035,z,0.18,0.025,5,mat(0xf5f5e8));
+ }
+}
+
+// Binalar
+function building(x,z,index){
+ const group=new THREE.Group();
+ scene.add(group);
+ const w=10+Math.random()*5;
+ const h=7+Math.random()*12;
+ const d=9+Math.random()*5;
+ const body=mat(colors[index%colors.length]);
+ box(group,0,h/2,0,w,h,d,body);
+ // Çatı
+ box(group,0,h+0.25,0,w+0.7,0.5,d+0.7,mat(0xeaf5ff));
+ // Kapı
+ box(group,0,1.4,d/2+0.025,1.7,2.8,0.12,mat(0x493a39));
+ // Pencereler
+ for(let y=3;y<h-1;y+=3){
+  for(let side of [-1,1]){
+   box(group,side*w*0.27,y,d/2+0.04,1.4,1.5,0.12,
+   mat(index%2?0x9de7ff:0xffdf91));
+  }
+ }
+ group.position.set(x,0,z);
+}
+
+// Binaları yol aralarına yerleştir
+const positions=[
+ [-25,-25],[-12,-25],[25,-25],[25,-12],
+ [-25,15],[-12,25],[25,25],[12,25],
+ [-65,-25],[-65,15],[65,-25],[65,15],
+ [-25,65],[25,65],[-25,-65],[25,-65]
+];
+positions.forEach((p,i)=>building(p[0],p[1],i));
+
+// Çam ağaçları
+function tree(x,z,size=1){
+ const g=new THREE.Group();
+ scene.add(g);
+ cylinder(g,0,size,0,0.35*size,0.4*size,2*size,mat(0x805638));
+ for(let i=0;i<3;i++){
+  const cone=new THREE.Mesh(
+   new THREE.ConeGeometry((2.2-i*0.35)*size,2.5*size,8),
+   mat(i%2?0x187a54:0x219568)
+  );
+  cone.position.y=(2+i*1.15)*size;
+  cone.castShadow=true;
+  g.add(cone);
+ }
+ const ballColors=[0xff4242,0xffd447,0x55caff];
+ for(let i=0;i<7;i++){
+  const a=i*2.4;
+  const orb=new THREE.Mesh(
+   new THREE.SphereGeometry(0.13*size,8,8),
+   new THREE.MeshStandardMaterial({
+    color:ballColors[i%3],emissive:ballColors[i%3],emissiveIntensity:0.3
+   })
+  );
+  orb.position.set(Math.cos(a)*0.9*size,(2.1+i%3*0.8)*size,
+                   Math.sin(a)*0.9*size);
+  g.add(orb);
+ }
+ g.position.set(x,0,z);
+}
+
+// Yol kenarları ağaçlar
+for(let x=-85;x<=85;x+=10){
+ for(let z of [-9,9]) tree(x,z,0.7);
+}
+for(let z=-85;z<=85;z+=10){
+ for(let x of [-9,9]) tree(x,z,0.7);
+}
+
+// Yılbaşı meydanı
+box(scene,0,0.02,0,24,0.2,24,mat(0xd2e5ed));
+tree(0,0,3.2);
+
+// Meydan ışıkları
+for(let i=0;i<4;i++){
+ const a=i*Math.PI/2;
+ const lamp=new THREE.PointLight(0xffd47b,3,15);
+ lamp.position.set(Math.cos(a)*8,4,Math.sin(a)*8);
+ scene.add(lamp);
+}
+
+// Sokak lambaları
+function streetLamp(x,z){
+ const g=new THREE.Group();
+ scene.add(g);
+ cylinder(g,0,2.5,0,0.12,0.16,5,mat(0x34465c));
+ box(g,0,5,0,1,0.2,0.5,mat(0xffdf9a));
+ const light=new THREE.PointLight(0xffd99b,1.2,11);
+ light.position.y=4.8;
+ g.add(light);
+ g.position.set(x,0,z);
+}
+for(let x=-70;x<=70;x+=20){
+ streetLamp(x,-10);
+ streetLamp(x,10);
+}
+
+// Dev yılbaşı ağacının yıldızı
+const star=new THREE.Mesh(
+ new THREE.OctahedronGeometry(0.8),
+ new THREE.MeshStandardMaterial({
+  color:0xffe45e,emissive:0xffbd22,emissiveIntensity:1
+ })
+);
+star.position.set(0,10,0);
+scene.add(star);
+
+// Oyuncu karakteri
+const player=new THREE.Group();
+scene.add(player);
+
+const body= new THREE.Mesh(
+ new THREE.CapsuleGeometry(0.55,1.05,4,8),
+ mat(0x3578d4)
+);
+body.position.y=1.15;
+body.castShadow=true;
+player.add(body);
+
+const head=new THREE.Mesh(
+ new THREE.SphereGeometry(0.43,16,12),
+ mat(0xffc99e)
+);
+head.position.y=2.15;
+head.castShadow=true;
+player.add(head);
+
+const hat=cylinder(player,0,2.55,0,0.43,0.43,0.35,mat(0xd93845));
+const hatTop=new THREE.Mesh(
+ new THREE.SphereGeometry(0.13,10,8),snowMat
+);
+hatTop.position.y=2.78;
+player.add(hatTop);
+
+// Oyuncu arabası
+const car=new THREE.Group();
+scene.add(car);
+
+box(car,0,0.75,0,2.3,0.65,4.1,mat(0xd92e46));
+box(car,0,1.35,-0.15,1.8,0.8,2.0,mat(0x79c9e9));
+box(car,0,1.8,-0.15,1.85,0.13,2.05,mat(0xe9f5ff));
+box(car,0,0.4,2.02,2.2,0.3,0.12,mat(0x252a33));
+
+const wheels=[];
+for(const x of [-1.12,1.12]){
+ for(const z of [-1.35,1.35]){
+  const wheel=new THREE.Mesh(
+   new THREE.CylinderGeometry(0.43,0.43,0.25,16),
+   mat(0x20232b)
+  );
+  wheel.rotation.z=Math.PI/2;
+  wheel.position.set(x,0.45,z);
+  wheel.castShadow=true;
+  car.add(wheel);
+  wheels.push(wheel);
+ }
+}
+for(const x of [-0.7,0.7]){
+ const lamp=new THREE.PointLight(0xffe5aa,0.5,8);
+ lamp.position.set(x,0.9,2);
+ car.add(lamp);
+}
+car.position.set(5,0,12);
+
+// Kar parçacıkları
+const snowCount=1100;
+const snowPositions=new Float32Array(snowCount*3);
+for(let i=0;i<snowCount;i++){
+ snowPositions[i*3]=(Math.random()-0.5)*150;
+ snowPositions[i*3+1]=Math.random()*45;
+ snowPositions[i*3+2]=(Math.random()-0.5)*150;
+}
+const snowGeo=new THREE.BufferGeometry();
+snowGeo.setAttribute("position",new THREE.BufferAttribute(snowPositions,3));
+const snowParticles=new THREE.Points(
+ snowGeo,new THREE.PointsMaterial({color:0xffffff,size:0.23})
+);
+scene.add(snowParticles);
+
+// Kontroller
+const keys={};
+let inCar=false;
+let speed=0;
+let angle=0;
+let cameraAngle=0;
+let cameraDistance=8;
+let mouseDown=false;
+let lastX=0,lastY=0;
+let jumpVelocity=0;
+let playerY=0;
+
+window.addEventListener("keydown",e=>{
+ keys[e.key.toLowerCase()]=true;
+ if(e.key.toLowerCase()==="e")toggleCar();
 });
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.35;
-renderer.shadowMap.enabled = false;
+window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
 
-const ambientLight = new THREE.AmbientLight(0xffffff, 1.25);
-scene.add(ambientLight);
+renderer.domElement.addEventListener("pointerdown",e=>{
+ mouseDown=true;lastX=e.clientX;lastY=e.clientY;
+});
+window.addEventListener("pointerup",()=>mouseDown=false);
+window.addEventListener("pointermove",e=>{
+ if(!mouseDown)return;
+ cameraAngle-=(e.clientX-lastX)*0.005;
+ cameraDistance=Math.max(4,Math.min(14,cameraDistance+(e.clientY-lastY)*0.02));
+ lastX=e.clientX;lastY=e.clientY;
+});
+window.addEventListener("wheel",e=>{
+ cameraDistance=Math.max(4,Math.min(16,cameraDistance+e.deltaY*0.008));
+},{passive:true});
 
-const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x4ade80, 1.35);
-scene.add(hemiLight);
-
-const sunLight = new THREE.DirectionalLight(0xfffbeb, 2.0);
-sunLight.position.set(120, 220, 90);
-scene.add(sunLight);
-
-// Ground & Airport Runway
-const groundGeo = new THREE.PlaneGeometry(WORLD_HALF * 2.4, WORLD_HALF * 2.4);
-const groundMat = new THREE.MeshLambertMaterial({ color: 0x4da658 });
-const ground = new THREE.Mesh(groundGeo, groundMat);
-ground.rotation.x = -Math.PI / 2;
-scene.add(ground);
-
-const roadMat = new THREE.MeshLambertMaterial({ color: 0x374151 });
-const stripeMat = new THREE.MeshLambertMaterial({ color: 0xfef08a });
-for (let pos = -180; pos <= 180; pos += 90) {
-  const roadNS = new THREE.Mesh(new THREE.BoxGeometry(18, 0.12, WORLD_HALF * 2), roadMat);
-  roadNS.position.set(pos, 0.06, 0);
-  scene.add(roadNS);
-
-  const roadEW = new THREE.Mesh(new THREE.BoxGeometry(WORLD_HALF * 2, 0.12, 18), roadMat);
-  roadEW.position.set(0, 0.06, pos);
-  scene.add(roadEW);
+function showMessage(text){
+ const el=document.getElementById("message");
+ el.textContent=text;
+ el.style.display="block";
+ clearTimeout(showMessage.timer);
+ showMessage.timer=setTimeout(()=>el.style.display="none",2200);
 }
 
-// Airport Runway on south-east side
-const runway = new THREE.Mesh(new THREE.BoxGeometry(28, 0.14, 240), new THREE.MeshLambertMaterial({ color: 0x1f2937 }));
-runway.position.set(145, 0.07, 110);
-scene.add(runway);
-for (let z = 0; z <= 210; z += 24) {
-  const mark = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.16, 10), stripeMat);
-  mark.position.set(145, 0.08, z);
-  scene.add(mark);
-}
-
-// Buildings
-const buildingColliders = [];
-const bldgColors = [0x93c5fd, 0xfcd34d, 0xfca5a5, 0xc4b5fd, 0x86efac, 0xe2e8f0];
-for (let gx = -210; gx <= 210; gx += 45) {
-  for (let gz = -210; gz <= 210; gz += 45) {
-    if (Math.abs(gx % 90) < 16 || Math.abs(gz % 90) < 16) continue;
-    if (gx > 110 && gz > -20) continue; // Keep runway clear
-    if (Math.abs(gx) < 28 && Math.abs(gz) < 28) continue;
-    const w = 18 + ((Math.abs(gx * 7 + gz * 13)) % 10);
-    const d = 18 + ((Math.abs(gx * 11 + gz * 3)) % 10);
-    const h = 14 + ((Math.abs(gx * 5 + gz * 17)) % 36);
-    const mat = new THREE.MeshLambertMaterial({ color: bldgColors[(Math.abs(gx + gz)) % bldgColors.length] });
-    const bldg = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-    bldg.position.set(gx, h / 2, gz);
-    scene.add(bldg);
-    buildingColliders.push({ x: gx, z: gz, hw: w / 2 + 0.6, hd: d / 2 + 0.6 });
+function toggleCar(){
+ if(!inCar){
+  if(player.position.distanceTo(car.position)<4){
+   inCar=true;
+   player.visible=false;
+   showMessage("🚗 ARABAYA BİNDİN!");
+  }else{
+   showMessage("Arabaya yaklaşmalısın!");
   }
+ }else{
+  inCar=false;
+  player.visible=true;
+  player.position.copy(car.position);
+  player.position.x+=2.5;
+  player.rotation.y=car.rotation.y;
+  showMessage("Arabadan indin!");
+ }
 }
 
-function createHumanoid(shirtColor = 0x2563eb, pantsColor = 0x1e293b, skinColor = 0xfbbf24, scale = 1) {
-  const root = new THREE.Group();
-  const torsoMat = new THREE.MeshLambertMaterial({ color: shirtColor });
-  const limbMat = new THREE.MeshLambertMaterial({ color: pantsColor });
-  const skinMat = new THREE.MeshLambertMaterial({ color: skinColor });
+// Hareket ve kamera
+const clock=new THREE.Clock();
+const forward=new THREE.Vector3();
+const cameraTarget=new THREE.Vector3();
 
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.05, 0.42), torsoMat);
-  torso.position.y = 1.45;
-  root.add(torso);
+function update(dt){
+ if(inCar){
+  if(keys["w"])speed=Math.min(speed+13*dt,22);
+  else if(keys["s"])speed=Math.max(speed-18*dt,-8);
+  else speed*=Math.pow(0.94,dt*60);
 
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.52, 0.52), skinMat);
-  head.position.y = 2.28;
-  root.add(head);
+  if(keys["a"])car.rotation.y+=1.8*dt*(speed>=0?1:-1);
+  if(keys["d"])car.rotation.y-=1.8*dt*(speed>=0?1:-1);
 
-  const leftArmPivot = new THREE.Group();
-  leftArmPivot.position.set(-0.52, 1.9, 0);
-  const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.9, 0.26), skinMat);
-  leftArm.position.y = -0.38;
-  leftArmPivot.add(leftArm);
-  root.add(leftArmPivot);
+  car.position.x+=Math.sin(car.rotation.y)*speed*dt;
+  car.position.z+=Math.cos(car.rotation.y)*speed*dt;
+  car.position.x=THREE.MathUtils.clamp(car.position.x,-88,88);
+  car.position.z=THREE.MathUtils.clamp(car.position.z,-88,88);
+  wheels.forEach(w=>w.rotation.x+=speed*dt*1.5);
+ }else{
+  const moving=keys["w"]||keys["s"]||keys["a"]||keys["d"];
+  const run=keys["shift"]?1.7:1;
+  const moveSpeed=8*run;
 
-  const rightArmPivot = new THREE.Group();
-  rightArmPivot.position.set(0.52, 1.9, 0);
-  const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.9, 0.26), skinMat);
-  rightArm.position.y = -0.38;
-  const gunMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.2, 0.85), new THREE.MeshLambertMaterial({ color: 0x111827 }));
-  gunMesh.position.set(0, -0.72, 0.35);
-  rightArmPivot.add(rightArm, gunMesh);
-  root.add(rightArmPivot);
+  if(moving){
+   let direction=0;
+   if(keys["w"])direction=0;
+   if(keys["s"])direction=Math.PI;
+   if(keys["a"])direction=Math.PI/2;
+   if(keys["d"])direction=-Math.PI/2;
 
-  const leftLegPivot = new THREE.Group();
-  leftLegPivot.position.set(-0.2, 0.95, 0);
-  const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.95, 0.3), limbMat);
-  leftLeg.position.y = -0.475;
-  leftLegPivot.add(leftLeg);
-  root.add(leftLegPivot);
-
-  const rightLegPivot = new THREE.Group();
-  rightLegPivot.position.set(0.2, 0.95, 0);
-  const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.95, 0.3), limbMat);
-  rightLeg.position.y = -0.475;
-  rightLegPivot.add(rightLeg);
-  root.add(rightLegPivot);
-
-  root.scale.setScalar(scale);
-  root.userData = { leftArmPivot, rightArmPivot, leftLegPivot, rightLegPivot, walkPhase: 0 };
-  return root;
-}
-
-function animateHumanoid(rig, speedRatio, dt) {
-  const ud = rig.userData;
-  if (speedRatio > 0.05) {
-    ud.walkPhase += dt * (6 + speedRatio * 8);
-    const swing = Math.sin(ud.walkPhase) * 0.75 * Math.min(speedRatio, 1.3);
-    ud.leftLegPivot.rotation.x = swing;
-    ud.rightLegPivot.rotation.x = -swing;
-    ud.leftArmPivot.rotation.x = -swing * 0.8;
-    ud.rightArmPivot.rotation.x = swing * 0.6;
-  } else {
-    ud.leftLegPivot.rotation.x *= 0.8;
-    ud.rightLegPivot.rotation.x *= 0.8;
-    ud.leftArmPivot.rotation.x *= 0.8;
-    ud.rightArmPivot.rotation.x = -0.35;
+   const targetAngle=cameraAngle+direction;
+   angle=targetAngle;
+   player.rotation.y=angle;
+   player.position.x+=Math.sin(angle)*moveSpeed*dt;
+   player.position.z+=Math.cos(angle)*moveSpeed*dt;
   }
+
+  if(keys[" "]&&playerY===0)jumpVelocity=7;
+  jumpVelocity-=18*dt;
+  playerY+=jumpVelocity*dt;
+  if(playerY<0){playerY=0;jumpVelocity=0}
+  player.position.y=playerY;
+  body.position.y=1.15+Math.abs(jumpVelocity)*0.015;
+ }
+ const active=inCar?car:player;
+ const lookAngle=active.rotation.y+cameraAngle;
+ const distance=cameraDistance;
+
+ const desired=new THREE.Vector3(
+  active.position.x-Math.sin(lookAngle)*distance,
+  active.position.y+4.2,
+  active.position.z-Math.cos(lookAngle)*distance
+ );
+ camera.position.lerp(desired,1-Math.exp(-5*dt));
+ cameraTarget.set(active.position.x,active.position.y+1.5,active.position.z);
+ camera.lookAt(cameraTarget);
+
+ // Kar yağışı
+ const arr=snowGeo.attributes.position.array;
+ for(let i=0;i<snowCount;i++){
+  arr[i*3+1]-=dt*5;
+  arr[i*3]+=Math.sin(clock.elapsedTime+i)*dt*0.4;
+  if(arr[i*3+1]<0)arr[i*3+1]=40;
+ }
+ snowGeo.attributes.position.needsUpdate=true;
+
+ document.getElementById("mode").textContent=inCar?"🚗 Araçta":"🧍 Yaya";
+ document.getElementById("speed").textContent="Hız: "+Math.round(Math.abs(speed)*3.6)+" km/h";
 }
 
-const playerRig = createHumanoid(0x0284c7, 0x1e293b, 0xfbbf24, 1);
-playerRig.position.set(0, 0, 15);
-scene.add(playerRig);
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),0.04);
+ update(dt);
+ star.rotation.y+=dt*0.7;
+ renderer.render(scene,camera);
+}
+animate();
 
-const playerState = {
-  pos: playerRig.position,
-  velY: 0,
-  yaw: 0,
-  pitch: 0.12,
-  onGround: true,
-  hp: INVINCIBLE_HP,
-  kills: 0,
-  wantedStars: 0,
-  weaponIdx: 0,
-  fireCooldown: 0,
-  mode: 'foot', // 'foot' | 'car' | 'plane'
-  vehicle: null,
-  scope2x: false,
-  zoom: 1.0
-};
+window.addEventListener("resize",()=>{
+ camera.aspect=window.innerWidth/window.innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(window.innerWidth,window.innerHeight);
+});
 
-// 10 Drivable Cars
-const cars = [];
-const carColors = [0xef4444, 0x3b82f6, 0xf59
+document.getElementById("loading").style.display="none";
+showMessage("🎄 WINTER CITY'YE HOŞ GELDİN!");
+</script>
+</body>
+</html>
