@@ -6,349 +6,429 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Görev Çarkı</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+  --bg:#090d1b; --panel:#121a2e; --text:#f4f6ff;
+  --muted:#9ba8c7; --accent:#8b5cf6;
+}
 *{box-sizing:border-box}
 body{
- margin:0;min-height:100vh;color:white;
- font-family:Arial,sans-serif;
- background:radial-gradient(circle at top,#263b70,#101426 65%);
- padding:25px 15px;
+  margin:0; min-height:100vh; color:var(--text);
+  font-family:Inter,Arial,sans-serif;
+  background:
+    radial-gradient(ellipse at 50% 0%,#25205a 0%,transparent 45%),
+    radial-gradient(ellipse at 100% 80%,#102c45 0%,transparent 40%),
+    var(--bg);
 }
-.container{max-width:950px;margin:auto;text-align:center}
-h1{font-size:clamp(32px,6vw,55px);margin:12px 0}
-.subtitle{color:#b9c8e9;margin-bottom:25px}
+header{text-align:center;padding:32px 15px 15px}
+.logo{font-size:13px;color:#a78bfa;font-weight:800;letter-spacing:4px}
+h1{font-size:clamp(32px,6vw,58px);margin:10px 0 5px;font-weight:900}
+.subtitle{color:var(--muted);font-size:14px}
+main{max-width:1200px;margin:auto;padding:15px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px;align-items:start}
 .panel{
- background:#ffffff12;border:1px solid #ffffff25;
- border-radius:22px;padding:22px;margin:18px 0;
- box-shadow:0 12px 35px #0004;
+  background:linear-gradient(145deg,#17213aee,#101729ee);
+  border:1px solid #ffffff17;border-radius:22px;
+  padding:20px;box-shadow:0 18px 55px #0005;
 }
-label{display:block;text-align:left;margin:12px 0 7px;color:#cbd8ff}
-select{
- width:100%;padding:14px;border-radius:12px;
- border:1px solid #6476a7;background:#17213c;
- color:white;font-size:16px;
-}
+.wheel-panel{text-align:center}
 .wheel-wrap{
- width:min(330px,80vw);aspect-ratio:1;
- margin:20px auto;position:relative;
+  position:relative;width:min(100%,760px);aspect-ratio:1;
+  margin:8px auto 18px;
 }
-canvas{width:100%;height:100%;transition:transform 4s cubic-bezier(.12,.7,.15,1)}
+#wheel{width:100%;height:100%;display:block;transition:transform 6s cubic-bezier(.12,.75,.12,1);filter:drop-shadow(0 15px 20px #0008)}
 .pointer{
- position:absolute;top:-10px;left:50%;transform:translateX(-50%);
- width:0;height:0;border-left:17px solid transparent;
- border-right:17px solid transparent;border-top:35px solid #ffca55;
- z-index:2;
+  position:absolute;z-index:3;top:-8px;left:50%;transform:translateX(-50%);
+  width:0;height:0;border-left:22px solid transparent;
+  border-right:22px solid transparent;border-top:48px solid #fff;
+  filter:drop-shadow(0 4px 5px #0008);
 }
-button{
- border:0;border-radius:12px;padding:14px 22px;
- font-size:16px;font-weight:bold;cursor:pointer;
- margin:6px;transition:.2s;
+.spin{
+  border:0;border-radius:15px;padding:17px 45px;
+  background:linear-gradient(110deg,#8b5cf6,#536dfe);
+  color:white;font-size:18px;font-weight:900;letter-spacing:1px;
+  cursor:pointer;box-shadow:0 8px 25px #6545e877;
+  transition:.2s;
 }
-button:hover{transform:translateY(-2px);filter:brightness(1.12)}
-.spin{background:linear-gradient(100deg,#7965ff,#b04dff);color:white}
-.reset{background:#33415f;color:white}
+.spin:hover{transform:translateY(-3px);filter:brightness(1.12)}
+.spin:disabled{opacity:.5;cursor:wait;transform:none}
+.hint{color:var(--muted);font-size:12px;margin-top:12px}
+.side{display:flex;flex-direction:column;gap:16px}
+.panel h2{font-size:17px;margin:0 0 16px}
+input,select{
+  width:100%;padding:13px 14px;border-radius:11px;
+  background:#0b1222;border:1px solid #ffffff20;
+  color:white;font:inherit;outline:none;
+}
+input:focus,select:focus{border-color:#8b5cf6}
+.add-btn,.reset-btn{
+  width:100%;border:0;border-radius:11px;padding:12px;
+  margin-top:9px;font-weight:800;cursor:pointer;color:white;
+}
+.add-btn{background:#6d4de6}
+.reset-btn{background:#26324b}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.stat{background:#0b1222;border-radius:12px;padding:12px}
+.stat strong{display:block;font-size:23px;color:#c4b5fd}
+.stat span{font-size:11px;color:var(--muted)}
+.history{max-height:230px;overflow:auto}
+.history-item{
+  padding:10px 0;border-bottom:1px solid #ffffff12;
+  font-size:12px;line-height:1.5;
+}
+.history-item b{color:#c4b5fd}
+.empty{font-size:12px;color:var(--muted)}
 .result{
- background:#111b32;border:1px solid #6578ad;
- border-radius:18px;padding:24px;margin-top:20px;
- min-height:120px;display:flex;flex-direction:column;
- justify-content:center;align-items:center;
+  display:none;position:fixed;inset:0;z-index:10;
+  background:#030611d9;backdrop-filter:blur(9px);
+  align-items:center;justify-content:center;padding:18px;
 }
-.result h2{color:#ffcf70;margin:0 0 12px}
-#task{font-size:19px;line-height:1.5}
-.stats{color:#aebde0;margin-top:15px}
-.small{font-size:13px;color:#aebde0}
+.result.show{display:flex}
+.result-card{
+  width:min(100%,470px);text-align:center;padding:30px;
+  border-radius:25px;background:linear-gradient(145deg,#202b4b,#11182b);
+  border:1px solid #ffffff25;box-shadow:0 20px 80px #0009;
+  animation:pop .35s ease;
+}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.result-icon{font-size:45px}
+.result-card h2{font-size:28px;margin:10px 0}
+.tag{display:inline-block;padding:7px 12px;border-radius:30px;font-size:12px;font-weight:800;margin:4px}
+.task-text{font-size:20px;line-height:1.5;margin:23px 0}
+.close-btn{background:#8b5cf6;color:white;border:0;border-radius:12px;padding:13px 28px;font-weight:800;cursor:pointer}
+footer{text-align:center;color:#66718d;font-size:11px;padding:25px}
+@media(max-width:850px){
+ .layout{grid-template-columns:1fr}
+ .side{display:grid;grid-template-columns:1fr 1fr}
+ .wheel-wrap{width:min(100%,650px)}
+}
+@media(max-width:520px){
+ header{padding-top:22px}
+ main{padding:10px}
+ .panel{padding:14px}
+ .side{display:flex}
+ .spin{width:100%;padding:16px}
+}
 </style>
 </head>
 <body>
-<div class="container">
- <h1>🎯 GÖREV ÇARKI</h1>
- <p class="subtitle">Kendine bir görev seç. Bakalım neler yapabileceksin?</p>
 
- <div class="panel">
-  <label for="category">1. Görev kategorisi</label>
-  <select id="category">
-   <option value="zihin">🧠 Zihinsel Görevler</option>
-   <option value="beden">🏃 Bedensel Görevler</option>
-   <option value="hafiza">🧩 Hafıza Görevleri</option>
-   <option value="dikkat">👁️ Dikkat Görevleri</option>
-   <option value="yaraticilik">🎨 Yaratıcılık Görevleri</option>
-  </select>
+<header>
+  <div class="logo">RANDOM CHALLENGE SYSTEM</div>
+  <h1>GÖREV ÇARKI</h1>
+  <div class="subtitle">Şansını dene. Görevini tamamla. Kendini geliştir.</div>
+</header>
 
-  <label for="level">2. Zorluk seviyesi</label>
-  <select id="level">
-   <option value="kolay">🟢 Kolay</option>
-   <option value="orta">🟡 Orta</option>
-   <option value="zor">🔴 Zor</option>
-  </select>
- </div>
+<main>
+<div class="layout">
 
- <div class="panel">
-  <div class="wheel-wrap">
-   <div class="pointer"></div>
-   <canvas id="wheel" width="500" height="500"></canvas>
+  <section class="panel wheel-panel">
+    <div class="wheel-wrap">
+      <div class="pointer"></div>
+      <canvas id="wheel" width="760" height="760"></canvas>
+    </div>
+    <button class="spin" id="spinButton">✦ ÇARKI ÇEVİR ✦</button>
+    <div class="hint">Kategori ve zorluk otomatik belirlenir. Seçim yapmana gerek yok!</div>
+  </section>
+
+  <aside class="side">
+    <section class="panel">
+      <h2>👤 Oyuncu Profili</h2>
+      <input id="playerName" maxlength="20" placeholder="Yeni oyuncunun adı">
+      <button class="add-btn" id="addPlayer">＋ OYUNCU EKLE</button>
+      <div style="margin-top:15px">
+        <label for="playerSelect" style="display:block;color:var(--muted);font-size:12px;margin-bottom:7px">Aktif oyuncu</label>
+        <select id="playerSelect"></select>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong id="played">0</strong><span>Tamamlanan görev</span></div>
+        <div class="stat"><strong id="remaining">30</strong><span>Kalan görev</span></div>
+      </div>
+      <button class="reset-btn" id="resetPlayer">↻ Oyuncunun ilerlemesini sıfırla</button>
+    </section>
+
+    <section class="panel">
+      <h2>🏆 Görev Geçmişi</h2>
+      <div class="history" id="history">
+        <div class="empty">Henüz görev tamamlanmadı.</div>
+      </div>
+    </section>
+  </aside>
+
+</div>
+</main>
+
+<div class="result" id="result">
+  <div class="result-card">
+    <div class="result-icon" id="resultIcon">🎯</div>
+    <h2>GÖREVİN BELLİ OLDU!</h2>
+    <div>
+      <span class="tag" id="categoryTag"></span>
+      <span class="tag" id="difficultyTag"></span>
+    </div>
+    <div class="task-text" id="taskText"></div>
+    <button class="close-btn" id="closeResult">ANLADIM!</button>
   </div>
-  <button class="spin" id="spin">🎲 ÇARKI ÇEVİR!</button>
-  <button class="reset" id="reset">↻ Görevleri sıfırla</button>
-
-  <div class="result">
-   <h2 id="resultTitle">Görevin seni bekliyor!</h2>
-   <div id="task">Kategori ve zorluk seviyeni seç, çarkı çevir!</div>
-  </div>
-  <div class="stats" id="stats">Tamamlanan görev: 0</div>
- </div>
- <p class="small">Görevleri güvenli ve kendi koşullarına uygun şekilde yap. İstemediğin bir görevi atlayabilirsin.</p>
 </div>
 
+<footer>GÖREV ÇARKI • Her oyuncunun ilerlemesi bu cihazda saklanır.</footer>
+
 <script>
-const tasks = {
-zihin:{
-kolay:[
-"Bir dakika içinde 10 hayvan ismi bul.",
-"27 + 38 işlemini zihinden çöz.",
-"Alfabeden başlayarak 5 şehir ismi say.",
-"Bir kelimenin 5 farklı eş anlamlısını bul.",
-"30'dan geriye üçer üçer say.",
-"Bir dakikada 10 meyve ismi bul.",
-"Bir bilmecenin cevabını düşün.",
-"Haftanın günlerini tersten say."
-],
-orta:[
-"100'den geriye 7'şer 7'şer say.",
-"Bir dakikada 15 ülke ismi bul.",
-"3 farklı matematik işlemiyle 24 sonucunu elde et.",
-"Bir kelimenin harflerini alfabetik sıraya koy.",
-"5 kelime kullanarak anlamlı bir cümle oluştur.",
-"Bir dakikada 10 meslek ve görevlerini say.",
-"Bir sayının hem 3'e hem 5'e bölünebilmesi için gerekenleri açıkla.",
-"Bir mantık bilmecesi oluştur ve çöz."
-],
-zor:[
-"1'den 100'e kadar 7'nin katlarını zihninden bul.",
-"Bir dakikada 20 farklı şehir ismi say.",
-"Sonucu 100 olan, en az 4 işlemli bir matematik işlemi kur.",
-"Bir kelimenin harfleriyle 5 yeni kelime üret.",
-"Bir problemi iki farklı yöntemle çöz.",
-"3 ipucuyla zor bir mantık sorusu oluştur.",
-"Bir dakika boyunca 20 saniyelik aralıklarla 3 farklı konuda düşün.",
-"Bir sayının asal olup olmadığını mantığınla açıkla."
-]},
-beden:{
-kolay:[
-"30 saniye boyunca olduğun yerde yavaşça yürü.",
-"Omuzlarını nazikçe 10 kez çevir.",
-"Bir dakika boyunca sevdiğin bir şarkıyla ritim tut.",
-"Bir elinle havaya daire, diğer elinle kare çiz.",
-"20 saniye boyunca tek ayak üzerinde dengeni korumayı dene. Gerekirse destek al.",
-"Bir dakika boyunca hafifçe esne.",
-"10 kez yavaşça parmak ucuna yüksel ve in.",
-"Bir dakika boyunca oturduğun yerde kollarını hareket ettir."
-],
-orta:[
-"Sağ elinle havaya kare, sol elinle üçgen çiz.",
-"Bir dakika boyunca müziğin ritmine uygun hareket et.",
-"30 saniye boyunca yavaşça yerinde adımla.",
-"Bir elinle başına hafifçe dokunurken diğeriyle daire çiz.",
-"Bir dakika boyunca farklı kol hareketleriyle kendi dansını oluştur.",
-"30 saniye boyunca dengeli şekilde yerinde yürü.",
-"Yavaşça 10 kez oturup kalkmayı dene; rahat değilsen atla.",
-"Bir dakika boyunca ellerinle farklı ritimler oluştur."
-],
-zor:[
-"Bir dakika boyunca aynı anda iki farklı el hareketi yap.",
-"Kendi 30 saniyelik dans koreografini oluştur.",
-"Bir elinle havada sekiz çizerken diğer elinle daire çiz.",
-"Bir dakika boyunca müziğe uygun 5 farklı hareket üret.",
-"Bir dakikada 5 farklı koordinasyon hareketi dene.",
-"Bir elinle ritim tutarken diğer elinle farklı ritim oluştur.",
-"Yavaş hareketlerle 1 dakikalık mini koreografi hazırla.",
-"Bir dakika boyunca sırayla farklı el ve kol hareketleri yap."
-]},
-hafiza:{
-kolay:[
-"Şu an gördüğün 5 nesneyi incele, gözlerini başka yöne çevirip say.",
-"10 saniyede 5 kelime ezberle ve tekrar et.",
-"Alfabeden rastgele 5 harfi aklında tut.",
-"Bugün yediğin son 3 şeyi hatırla.",
-"Bir odadaki 5 nesnenin yerini aklında tut.",
-"5 farklı rengi sırayla ezberle.",
-"Bir telefon numarası yerine 5 rakamlık hayali bir sayı ezberle.",
-"Son izlediğin videonun 3 ayrıntısını hatırla."
-],
-orta:[
-"10 kelimeyi 20 saniyede ezberleyip tekrar et.",
-"Bir resme 15 saniye bak ve 8 ayrıntısını hatırla.",
-"7 rakamlık bir sayıyı 20 saniye aklında tut.",
-"Bir gün önce yaptığın 7 şeyi sırayla hatırla.",
-"10 nesneyi incele, sonra gördüklerini sırayla say.",
-"5 kelimeyi tersten söyle.",
-"Bir hikâyedeki 6 ayrıntıyı hatırla.",
-"10 saniye boyunca 6 sembolü inceleyip tekrar çiz."
-],
-zor:[
-"15 kelimeyi 30 saniyede ezberleyip tekrar et.",
-"10 nesneyi incele, sonra sırasını hatırlamaya çalış.",
-"12 rakamlık bir diziyi ezberleyip tekrar söyle.",
-"Bir paragrafı oku ve 8 ayrıntısını hatırla.",
-"10 farklı rengi karışık sırada ezberle.",
-"Bir hikâyeyi dinle ve olayları doğru sırayla anlat.",
-"12 sembollük bir diziyi inceleyip yeniden oluştur.",
-"Bir dakika önce gördüğün bir görseldeki ayrıntıları yaz."
-]},
-dikkat:{
-kolay:[
-"Bulunduğun yerde aynı renkten 5 nesne bul.",
-"Bir paragrafta kaç tane 'a' harfi olduğunu say.",
-"Bir dakika boyunca çevrendeki sesleri dinle.",
-"Bir resimde 5 küçük ayrıntı bul.",
-"10 nesne arasından farklı olanı bul.",
-"Bir cümledeki kelimeleri tek tek say.",
-"Bir dakikada 5 yuvarlak nesne bul.",
-"Bir metinde belirli bir kelimeyi bul."
-],
-orta:[
-"Bir paragraftaki tüm 'e' harflerini say.",
-"Bir resimde 10 ayrıntı bul.",
-"20 kelime arasından aynı harfle başlayanları bul.",
-"Bir dakikada 10 farklı şekil bul.",
-"Bir metindeki yazım hatalarını bul.",
-"Karışık harflerden anlamlı kelimeler oluştur.",
-"Bir görselde birbirinden farklı 5 ayrıntı bul.",
-"Bir cümleyi tersten kelime sırasıyla oku."
-],
-zor:[
-"Bir metindeki tüm 'a' ve 'e' harflerini ayrı ayrı say.",
-"Bir resimde 15 küçük ayrıntı bul.",
-"20 kelimelik listede aynı kelimeyi tekrar edenleri tespit et.",
-"Bir dakikada 15 farklı geometrik şekil bul.",
-"Karışık bir sayı dizisinde eksik sayıları tespit et.",
-"Bir metindeki 10 mantık hatasını bulmak için kısa bir hikâye oluştur.",
-"Bir görseli 20 saniye incele ve 12 ayrıntısını hatırla.",
-"Bir kelime listesindeki alfabetik sıralama hatalarını düzelt."
-]},
-yaraticilik:{
-kolay:[
-"Hayali bir gezegen için isim bul.",
-"Yeni bir oyun fikri oluştur.",
-"Bir kalem için 5 farklı kullanım fikri üret.",
-"Bir süper kahraman tasarla.",
-"Hayali bir restoranın menüsünü oluştur.",
-"Bir dakikada kısa bir hikâye yaz.",
-"Yeni bir renk adı uydur.",
-"Bir Minecraft yapısı tasarla."
-],
-orta:[
-"3 rastgele kelimeyle kısa bir hikâye oluştur.",
-"Yeni bir masa oyunu tasarla ve kurallarını yaz.",
-"Hayali bir icat tasarla ve ne işe yaradığını açıkla.",
-"Bir çizgi film karakteri oluştur.",
-"Bir dakikalık reklam senaryosu yaz.",
-"Bir oyun için 5 görevlik macera oluştur.",
-"Bir ülke hayal et ve 5 özelliğini belirle.",
-"Bir kitap için ilgi çekici bir başlangıç yaz."
-],
-zor:[
-"5 rastgele nesneyi bir macera hikâyesinde birleştir.",
-"Yeni bir oyun tasarla, kurallarını ve kazanma şartlarını yaz.",
-"Hiç görülmemiş bir şehir tasarla ve haritasını tarif et.",
-"Bir dakikalık kısa film senaryosu oluştur.",
-"Bir icat tasarla ve 3 farklı kullanım alanı bul.",
-"Bir gizem hikâyesi yaz ve çözümünü mantıklı ipuçlarına bağla.",
-"Bir eğitim oyununu sıfırdan tasarla.",
-"Bir karakter, dünya ve olay örgüsü oluşturarak kısa bir macera yaz."
-]}
+const tasks = [
+  // ZİHİNSEL
+  {c:"Zihinsel",d:"Kolay",t:"Bir dakika içinde aklına gelen 10 hayvanı say.",i:"🧠"},
+  {c:"Zihinsel",d:"Kolay",t:"Alfabeden başlayarak 10 şehir ismi bul.",i:"🧠"},
+  {c:"Zihinsel",d:"Orta",t:"30 saniyede 8 tane meyve ismi bul.",i:"🧠"},
+  {c:"Zihinsel",d:"Orta",t:"Bir kelime seç ve o kelimeyle 5 farklı cümle kur.",i:"🧠"},
+  {c:"Zihinsel",d:"Zor",t:"Bir dakika içinde 15 farklı meslek say.",i:"🧠"},
+  {c:"Zihinsel",d:"Zor",t:"Aklından 100'den geriye doğru 7'şer say.",i:"🧠"},
+
+  // BEDENSEL
+  {c:"Bedensel",d:"Kolay",t:"Olduğun yerde 10 kez yavaşça zıpla.",i:"🏃"},
+  {c:"Bedensel",d:"Kolay",t:"20 saniye boyunca olduğun yerde yürü.",i:"🏃"},
+  {c:"Bedensel",d:"Orta",t:"15 saniye boyunca tek ayak üzerinde dengeni koru.",i:"🏃"},
+  {c:"Bedensel",d:"Orta",t:"Kollarını kullanarak 20 saniye boyunca daireler çiz.",i:"🏃"},
+  {c:"Bedensel",d:"Zor",t:"30 saniye boyunca dengeni bozmadan tek ayak üzerinde dur.",i:"🏃"},
+  {c:"Bedensel",d:"Zor",t:"Bir dakika boyunca yavaş tempoda yerinde yürü.",i:"🏃"},
+
+  // HAFIZA
+  {c:"Hafıza",d:"Kolay",t:"Etrafındaki 5 nesneye bak, gözlerini kapat ve say.",i:"🧩"},
+  {c:"Hafıza",d:"Kolay",t:"Bugün yaptığın 5 şeyi sırayla anlat.",i:"🧩"},
+  {c:"Hafıza",d:"Orta",t:"Birinin söylediği 6 kelimeyi sırayla tekrar et.",i:"🧩"},
+  {c:"Hafıza",d:"Orta",t:"Bulunduğun odadaki 8 nesneyi ezberleyip say.",i:"🧩"},
+  {c:"Hafıza",d:"Zor",t:"10 kelimelik bir listeyi bir kez dinleyip hatırlamaya çalış.",i:"🧩"},
+  {c:"Hafıza",d:"Zor",t:"Bir dakika önce gördüğün 10 nesneyi sırayla hatırla.",i:"🧩"},
+
+  // DİKKAT
+  {c:"Dikkat",d:"Kolay",t:"Etrafında mavi renkte 5 nesne bul.",i:"👁️"},
+  {c:"Dikkat",d:"Kolay",t:"Bir dakika boyunca çevrendeki sesleri dikkatlice dinle.",i:"👁️"},
+  {c:"Dikkat",d:"Orta",t:"30 saniyede içinde 'A' harfi bulunan 10 kelime bul.",i:"👁️"},
+  {c:"Dikkat",d:"Orta",t:"Etrafındaki nesnelerden 5 tanesinin yerini ezberle.",i:"👁️"},
+  {c:"Dikkat",d:"Zor",t:"Bir paragraf oku ve içindeki tüm 'E' harflerini say.",i:"👁️"},
+  {c:"Dikkat",d:"Zor",t:"Bir dakika boyunca 2'şer say ve hata yapmamaya çalış.",i:"👁️"},
+
+  // YARATICILIK
+  {c:"Yaratıcılık",d:"Kolay",t:"Hayali bir süper kahraman oluştur ve ona isim ver.",i:"🎨"},
+  {c:"Yaratıcılık",d:"Kolay",t:"Bir kalem için 5 farklı kullanım alanı düşün.",i:"🎨"},
+  {c:"Yaratıcılık",d:"Orta",t:"30 saniyede kısa ve komik bir hikâye uydur.",i:"🎨"},
+  {c:"Yaratıcılık",d:"Orta",t:"Hiç var olmayan bir icat tasarla ve anlat.",i:"🎨"},
+  {c:"Yaratıcılık",d:"Zor",t:"Üç rastgele kelime kullanarak kısa bir hikâye oluştur.",i:"🎨"},
+  {c:"Yaratıcılık",d:"Zor",t:"Bir dakika içinde hayali bir oyun tasarla ve kurallarını açıkla.",i:"🎨"}
+];
+
+const colors = {
+  Zihinsel:"#7657e8",
+  Bedensel:"#e45d78",
+  Hafıza:"#168f9b",
+  Dikkat:"#d28b32",
+  Yaratıcılık:"#3977d8"
 };
 
-const names={
-zihin:"🧠 Zihinsel Görevler",
-beden:"🏃 Bedensel Görevler",
-hafiza:"🧩 Hafıza Görevleri",
-dikkat:"👁️ Dikkat Görevleri",
-yaraticilik:"🎨 Yaratıcılık Görevleri"
-};
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+const step = Math.PI * 2 / tasks.length;
+const wheel = document.getElementById("wheel");
+const spinButton = document.getElementById("spinButton");
+const playerSelect = document.getElementById("playerSelect");
 
-const canvas=document.getElementById("wheel");
-const ctx=canvas.getContext("2d");
-const colors=["#7559ed","#2589c9","#16a69a","#d15b9c","#e69b36","#5266c9","#7a56ad","#269b78"];
-let rotation=0;
-let busy=false;
-let completed={};
+let rotation = 0;
+let spinning = false;
+let selectedTask = null;
 
-function key(){
- return category.value+"_"+level.value;
-}
-function pool(){
- return tasks[category.value][level.value];
-}
-function used(){
- return completed[key()] || [];
-}
-function draw(){
- const n=8, cx=250, cy=250, r=240;
- ctx.clearRect(0,0,500,500);
- for(let i=0;i<n;i++){
-  const a=-Math.PI/2+i*2*Math.PI/n;
+function drawWheel(){
+  const cx=380, cy=380, radius=365;
+  tasks.forEach((task,index)=>{
+    const start=index*step-Math.PI/2;
+    const end=start+step;
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,radius,start,end);
+    ctx.closePath();
+    ctx.fillStyle=colors[task.c];
+    ctx.fill();
+    ctx.strokeStyle="#ffffff55";
+    ctx.lineWidth=2;
+    ctx.stroke();
+
+    const mid=start+step/2;
+    ctx.save();
+    ctx.translate(cx+Math.cos(mid)*260,cy+Math.sin(mid)*260);
+    ctx.rotate(mid+Math.PI/2);
+    ctx.fillStyle="#fff";
+    ctx.font="bold 13px Arial";
+    ctx.textAlign="center";
+    ctx.fillText(task.c==="Yaratıcılık"?"YAR.":task.c.toUpperCase().slice(0,5),0,-5);
+    ctx.font="bold 12px Arial";
+    ctx.fillText(task.d==="Kolay"?"KOLAY":task.d==="Orta"?"ORTA":"ZOR",0,12);
+    ctx.restore();
+  });
+
   ctx.beginPath();
-  ctx.moveTo(cx,cy);
-  ctx.arc(cx,cy,r,a,a+2*Math.PI/n);
-  ctx.closePath();
-  ctx.fillStyle=colors[i];
+  ctx.arc(cx,cy,78,0,Math.PI*2);
+  ctx.fillStyle="#111a30";
   ctx.fill();
-  ctx.strokeStyle="#ffffff55";
-  ctx.lineWidth=3;
+  ctx.lineWidth=8;
+  ctx.strokeStyle="#ffffff";
   ctx.stroke();
-  ctx.save();
-  ctx.translate(cx,cy);
-  ctx.rotate(a+Math.PI/n);
-  ctx.fillStyle="white";
-  ctx.font="bold 22px Arial";
+  ctx.fillStyle="#fff";
   ctx.textAlign="center";
-  ctx.fillText("GÖREV",145,8);
-  ctx.restore();
- }
- ctx.beginPath();
- ctx.arc(cx,cy,48,0,Math.PI*2);
- ctx.fillStyle="#111b32";
- ctx.fill();
- ctx.fillStyle="white";
- ctx.font="bold 23px Arial";
- ctx.textAlign="center";
- ctx.fillText("GO!",cx,cy+8);
+  ctx.font="900 23px Arial";
+  ctx.fillText("ŞANS",cx,cy+8);
 }
-function updateStats(){
- const total=Object.values(completed).reduce((a,b)=>a+b.length,0);
- document.getElementById("stats").textContent=
- "Tamamlanan görev: "+total;
+drawWheel();
+
+// Oyuncu kayıt sistemi
+const STORAGE_KEY="gorevCarkiPlayersV2";
+let players=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
+
+if(!Array.isArray(players)||players.length===0){
+  players=[{name:"Oyuncu 1",played:0,used:[],history:[]}];
 }
-function spin(){
- if(busy)return;
- const available=pool().filter(t=>!used().includes(t));
- if(available.length===0){
-  document.getElementById("resultTitle").textContent="🎉 Hepsi tamamlandı!";
-  document.getElementById("task").textContent="Bu seviyedeki tüm görevleri yaptın. Görevleri sıfırlayabilir veya başka seviye seçebilirsin.";
-  return;
- }
- busy=true;
- document.getElementById("spin").disabled=true;
- const chosen=available[Math.floor(Math.random()*available.length)];
- rotation+=360*5+Math.random()*360;
- canvas.style.transform=`rotate(${rotation}deg)`;
- setTimeout(()=>{
-  if(!completed[key()])completed[key()]=[];
-  completed[key()].push(chosen);
-  document.getElementById("resultTitle").textContent="🎯 YENİ GÖREVİN!";
-  document.getElementById("task").textContent=chosen;
+
+let activePlayer=0;
+
+function savePlayers(){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(players));
+}
+
+function renderPlayers(){
+  playerSelect.innerHTML="";
+  players.forEach((p,i)=>{
+    const option=document.createElement("option");
+    option.value=i;
+    option.textContent=p.name;
+    playerSelect.appendChild(option);
+  });
+  playerSelect.value=activePlayer;
   updateStats();
-  busy=false;
-  document.getElementById("spin").disabled=false;
- },4100);
 }
-document.getElementById("spin").addEventListener("click",spin);
-document.getElementById("reset").addEventListener("click",()=>{
- completed={};
- document.getElementById("resultTitle").textContent="Görevler sıfırlandı!";
- document.getElementById("task").textContent="Yeni görevler seni bekliyor!";
- updateStats();
+
+function updateStats(){
+  const p=players[activePlayer];
+  document.getElementById("played").textContent=p.played;
+  document.getElementById("remaining").textContent=tasks.length-p.used.length;
+
+  const history=document.getElementById("history");
+  if(!p.history.length){
+    history.innerHTML='<div class="empty">Henüz görev tamamlanmadı.</div>';
+  }else{
+    history.innerHTML="";
+    p.history.slice().reverse().forEach(item=>{
+      const div=document.createElement("div");
+      div.className="history-item";
+      const title=document.createElement("b");
+      title.textContent=item.category+" • "+item.difficulty;
+      const detail=document.createElement("div");
+      detail.textContent=item.task;
+      div.append(title,detail);
+      history.appendChild(div);
+    });
+  }
+}
+
+document.getElementById("addPlayer").addEventListener("click",()=>{
+  const input=document.getElementById("playerName");
+  const name=input.value.trim();
+  if(!name){alert("Önce oyuncunun adını yaz!");return;}
+  if(players.some(p=>p.name.toLowerCase()===name.toLowerCase())){
+    alert("Bu isim zaten kayıtlı.");return;
+  }
+  players.push({name,played:0,used:[],history:[]});
+  activePlayer=players.length-1;
+  input.value="";
+  savePlayers();
+  renderPlayers();
 });
-draw();
+
+document.getElementById("playerName").addEventListener("keydown",e=>{
+  if(e.key==="Enter")document.getElementById("addPlayer").click();
+});
+
+playerSelect.addEventListener("change",()=>{
+  activePlayer=Number(playerSelect.value);
+  updateStats();
+});
+
+document.getElementById("resetPlayer").addEventListener("click",()=>{
+  if(!confirm("Bu oyuncunun görev geçmişi ve ilerlemesi sıfırlansın mı?"))return;
+  players[activePlayer].played=0;
+  players[activePlayer].used=[];
+  players[activePlayer].history=[];
+  savePlayers();
+  updateStats();
+});
+
+function showResult(task){
+  document.getElementById("resultIcon").textContent=task.i;
+  document.getElementById("categoryTag").textContent="Kategori: "+task.c;
+  document.getElementById("categoryTag").style.background=colors[task.c];
+  document.getElementById("difficultyTag").textContent="Zorluk: "+task.d;
+  document.getElementById("difficultyTag").style.background=
+    task.d==="Kolay"?"#18865c":task.d==="Orta"?"#b7791f":"#b43d55";
+  document.getElementById("taskText").textContent=task.t;
+  document.getElementById("result").classList.add("show");
+}
+
+spinButton.addEventListener("click",()=>{
+  if(spinning)return;
+  const p=players[activePlayer];
+
+  // Her görev bitene kadar aynı oyuncuya tekrar gelmez.
+  if(p.used.length>=tasks.length){
+    alert("Bu oyuncu bütün görevleri tamamladı! İlerlemesini sıfırlayabilirsin.");
+    return;
+  }
+
+  let available=tasks.map((_,i)=>i).filter(i=>!p.used.includes(i));
+  const chosen=available[Math.floor(Math.random()*available.length)];
+  selectedTask=tasks[chosen];
+
+  const segmentCenter=chosen*step-Math.PI/2+step/2;
+  const desired=(((-Math.PI/2-segmentCenter)%(Math.PI*2))+(Math.PI*2))%(Math.PI*2);
+  const current=((rotation%(Math.PI*2))+(Math.PI*2))%(Math.PI*2);
+  const extra=(desired-current+Math.PI*2)%(Math.PI*2);
+  rotation+=Math.PI*2*(6+Math.random()*3)+extra;
+
+  spinning=true;
+  spinButton.disabled=true;
+  spinButton.textContent="ÇARK DÖNÜYOR...";
+  wheel.style.transform=`rotate(${rotation}rad)`;
+});
+
+wheel.addEventListener("transitionend",()=>{
+  if(!spinning)return;
+  spinning=false;
+  spinButton.disabled=false;
+  spinButton.textContent="✦ TEKRAR ÇEVİR ✦";
+
+  const p=players[activePlayer];
+  const index=tasks.indexOf(selectedTask);
+  if(index!==-1&&!p.used.includes(index)){
+    p.used.push(index);
+    p.played++;
+    p.history.push({
+      category:selectedTask.c,
+      difficulty:selectedTask.d,
+      task:selectedTask.t
+    });
+    savePlayers();
+    updateStats();
+  }
+  showResult(selectedTask);
+});
+
+document.getElementById("closeResult").addEventListener("click",()=>{
+  document.getElementById("result").classList.remove("show");
+});
+
+document.getElementById("result").addEventListener("click",e=>{
+  if(e.target.id==="result"){
+    e.currentTarget.classList.remove("show");
+  }
+});
+
+renderPlayers();
 </script>
 </body>
 </html>
