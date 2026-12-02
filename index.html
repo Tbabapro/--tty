@@ -1,434 +1,611 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Görev Çarkı</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>SAN ANDREAS 3D: MOBILE CYBER ARSENAL</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-
-:root {
-  --bg:#090d1b; --panel:#121a2e; --text:#f4f6ff;
-  --muted:#9ba8c7; --accent:#8b5cf6;
-}
-*{box-sizing:border-box}
-body{
-  margin:0; min-height:100vh; color:var(--text);
-  font-family:Inter,Arial,sans-serif;
-  background:
-    radial-gradient(ellipse at 50% 0%,#25205a 0%,transparent 45%),
-    radial-gradient(ellipse at 100% 80%,#102c45 0%,transparent 40%),
-    var(--bg);
-}
-header{text-align:center;padding:32px 15px 15px}
-.logo{font-size:13px;color:#a78bfa;font-weight:800;letter-spacing:4px}
-h1{font-size:clamp(32px,6vw,58px);margin:10px 0 5px;font-weight:900}
-.subtitle{color:var(--muted);font-size:14px}
-main{max-width:1200px;margin:auto;padding:15px}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px;align-items:start}
-.panel{
-  background:linear-gradient(145deg,#17213aee,#101729ee);
-  border:1px solid #ffffff17;border-radius:22px;
-  padding:20px;box-shadow:0 18px 55px #0005;
-}
-.wheel-panel{text-align:center}
-.wheel-wrap{
-  position:relative;width:min(100%,760px);aspect-ratio:1;
-  margin:8px auto 18px;
-}
-#wheel{width:100%;height:100%;display:block;transition:transform 6s cubic-bezier(.12,.75,.12,1);filter:drop-shadow(0 15px 20px #0008)}
-.pointer{
-  position:absolute;z-index:3;top:-8px;left:50%;transform:translateX(-50%);
-  width:0;height:0;border-left:22px solid transparent;
-  border-right:22px solid transparent;border-top:48px solid #fff;
-  filter:drop-shadow(0 4px 5px #0008);
-}
-.spin{
-  border:0;border-radius:15px;padding:17px 45px;
-  background:linear-gradient(110deg,#8b5cf6,#536dfe);
-  color:white;font-size:18px;font-weight:900;letter-spacing:1px;
-  cursor:pointer;box-shadow:0 8px 25px #6545e877;
-  transition:.2s;
-}
-.spin:hover{transform:translateY(-3px);filter:brightness(1.12)}
-.spin:disabled{opacity:.5;cursor:wait;transform:none}
-.hint{color:var(--muted);font-size:12px;margin-top:12px}
-.side{display:flex;flex-direction:column;gap:16px}
-.panel h2{font-size:17px;margin:0 0 16px}
-input,select{
-  width:100%;padding:13px 14px;border-radius:11px;
-  background:#0b1222;border:1px solid #ffffff20;
-  color:white;font:inherit;outline:none;
-}
-input:focus,select:focus{border-color:#8b5cf6}
-.add-btn,.reset-btn{
-  width:100%;border:0;border-radius:11px;padding:12px;
-  margin-top:9px;font-weight:800;cursor:pointer;color:white;
-}
-.add-btn{background:#6d4de6}
-.reset-btn{background:#26324b}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
-.stat{background:#0b1222;border-radius:12px;padding:12px}
-.stat strong{display:block;font-size:23px;color:#c4b5fd}
-.stat span{font-size:11px;color:var(--muted)}
-.history{max-height:230px;overflow:auto}
-.history-item{
-  padding:10px 0;border-bottom:1px solid #ffffff12;
-  font-size:12px;line-height:1.5;
-}
-.history-item b{color:#c4b5fd}
-.empty{font-size:12px;color:var(--muted)}
-.result{
-  display:none;position:fixed;inset:0;z-index:10;
-  background:#030611d9;backdrop-filter:blur(9px);
-  align-items:center;justify-content:center;padding:18px;
-}
-.result.show{display:flex}
-.result-card{
-  width:min(100%,470px);text-align:center;padding:30px;
-  border-radius:25px;background:linear-gradient(145deg,#202b4b,#11182b);
-  border:1px solid #ffffff25;box-shadow:0 20px 80px #0009;
-  animation:pop .35s ease;
-}
-@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
-.result-icon{font-size:45px}
-.result-card h2{font-size:28px;margin:10px 0}
-.tag{display:inline-block;padding:7px 12px;border-radius:30px;font-size:12px;font-weight:800;margin:4px}
-.task-text{font-size:20px;line-height:1.5;margin:23px 0}
-.close-btn{background:#8b5cf6;color:white;border:0;border-radius:12px;padding:13px 28px;font-weight:800;cursor:pointer}
-footer{text-align:center;color:#66718d;font-size:11px;padding:25px}
-@media(max-width:850px){
- .layout{grid-template-columns:1fr}
- .side{display:grid;grid-template-columns:1fr 1fr}
- .wheel-wrap{width:min(100%,650px)}
-}
-@media(max-width:520px){
- header{padding-top:22px}
- main{padding:10px}
- .panel{padding:14px}
- .side{display:flex}
- .spin{width:100%;padding:16px}
-}
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #7ec8f8;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    touch-action: none;
+  }
+  #gameCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+    touch-action: none;
+  }
+  #hud {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+  }
+  .interactive {
+    pointer-events: auto !important;
+    touch-action: none;
+  }
+  .top-bar {
+    position: absolute;
+    top: max(10px, env(safe-area-inset-top));
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .stat-card {
+    background: rgba(15, 23, 42, 0.72);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 12px;
+    line-height: 1.35;
+    backdrop-filter: blur(4px);
+  }
+  .hp-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 3px;
+  }
+  .hp-track {
+    width: 96px;
+    height: 8px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .hp-fill {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #22c55e, #4ade80);
+  }
+  .stars {
+    color: #facc15;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  #bossBar {
+    position: absolute;
+    top: calc(max(10px, env(safe-area-inset-top)) + 64px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(320px, 76vw);
+    background: rgba(24, 12, 36, 0.82);
+    color: #fff;
+    border: 1px solid rgba(244, 63, 94, 0.65);
+    border-radius: 10px;
+    padding: 6px 10px;
+    display: none;
+    text-align: center;
+    font-size: 12px;
+  }
+  #bossBar .track {
+    height: 8px;
+    background: rgba(255,255,255,0.18);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  #bossBar .fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #ef4444, #f97316);
+  }
+  #crosshair {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: 24px;
+    height: 24px;
+    transform: translate(-50%, -50%);
+    z-index: 22;
+    pointer-events: none;
+  }
+  #crosshair::before, #crosshair::after {
+    content: "";
+    position: absolute;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 0 4px rgba(0,0,0,0.75);
+  }
+  #crosshair::before {
+    left: 11px;
+    top: 0;
+    width: 2px;
+    height: 24px;
+  }
+  #crosshair::after {
+    top: 11px;
+    left: 0;
+    height: 2px;
+    width: 24px;
+  }
+  #scopeOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    pointer-events: none;
+    display: none;
+    background: radial-gradient(circle at center, transparent 28%, rgba(0, 0, 0, 0.78) 68%);
+    border: 2px solid rgba(56, 189, 248, 0.55);
+  }
+  #joyBase {
+    position: fixed;
+    left: 22px;
+    bottom: max(22px, env(safe-area-inset-bottom));
+    width: 124px;
+    height: 124px;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.42);
+    border: 2px solid rgba(255,255,255,0.32);
+    z-index: 25;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  #joyKnob {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 48px;
+    height: 48px;
+    margin-left: -24px;
+    margin-top: -24px;
+    border-radius: 50%;
+    background: rgba(56, 189, 248, 0.85);
+    border: 2px solid #fff;
+    pointer-events: none;
+  }
+  #wheelWrap {
+    position: fixed;
+    left: 20px;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.52);
+    border: 2px solid rgba(250, 204, 21, 0.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 26;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  #wheelSvg {
+    width: 108px;
+    height: 108px;
+    transition: transform 0.04s linear;
+    pointer-events: none;
+  }
+  .action-cluster {
+    position: fixed;
+    right: 16px;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: repeat(3, 62px);
+    gap: 8px;
+    z-index: 26;
+    pointer-events: none;
+  }
+  .btn-pad {
+    height: 54px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(255,255,255,0.35);
+    background: rgba(15, 23, 42, 0.72);
+    color: #fff;
+    font-weight: 700;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  .btn-pad.active, .btn-pad:active {
+    background: rgba(14, 165, 233, 0.92);
+    transform: scale(0.96);
+  }
+  .btn-fire {
+    background: rgba(220, 38, 38, 0.85);
+    border-color: #fca5a5;
+  }
+  .btn-fire.active, .btn-fire:active {
+    background: rgba(239, 68, 68, 1);
+  }
+  .btn-turbo {
+    background: rgba(234, 88, 12, 0.85);
+    border-color: #fdba74;
+  }
+  #zoomBar {
+    position: fixed;
+    right: 16px;
+    top: calc(max(10px, env(safe-area-inset-top)) + 66px);
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 10px;
+    padding: 6px 8px;
+    color: #fff;
+    font-size: 11px;
+    z-index: 25;
+    pointer-events: auto;
+    touch-action: manipulation;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  #zoomSlider {
+    width: 84px;
+    accent-color: #38bdf8;
+    touch-action: pan-x;
+  }
+  #weaponSelect {
+    max-width: 170px;
+    background: rgba(15, 23, 42, 0.85);
+    color: #fff;
+    border: 1px solid rgba(56, 189, 248, 0.65);
+    border-radius: 8px;
+    padding: 5px 6px;
+    font-size: 11px;
+    pointer-events: auto;
+  }
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 165px;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.86);
+    color: #f8fafc;
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    z-index: 30;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    white-space: nowrap;
+  }
+  #startOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: linear-gradient(180deg, rgba(14, 116, 144, 0.92), rgba(15, 23, 42, 0.96));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    color: #fff;
+    text-align: center;
+  }
+  #startOverlay.hidden {
+    display: none !important;
+    pointer-events: none !important;
+  }
+  #startBtn {
+    margin-top: 18px;
+    padding: 14px 34px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #0f172a;
+    background: #38bdf8;
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(56, 189, 248, 0.45);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
 </style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.169.0/build/three.module.js"
+  }
+}
+</script>
 </head>
 <body>
+<canvas id="gameCanvas"></canvas>
+<div id="scopeOverlay"></div>
+<div id="crosshair"></div>
+<div id="toast"></div>
 
-<header>
-  <div class="logo">RANDOM CHALLENGE SYSTEM</div>
-  <h1>GÖREV ÇARKI</h1>
-  <div class="subtitle">Şansını dene. Görevini tamamla. Kendini geliştir.</div>
-</header>
-
-<main>
-<div class="layout">
-
-  <section class="panel wheel-panel">
-    <div class="wheel-wrap">
-      <div class="pointer"></div>
-      <canvas id="wheel" width="760" height="760"></canvas>
+<div id="hud">
+  <div class="top-bar">
+    <div class="stat-card">
+      <div class="hp-row">
+        <span>CAN (ÖLÜMSÜZ)</span>
+        <div class="hp-track"><div class="hp-fill" id="hpFill"></div></div>
+        <span>100</span>
+      </div>
+      <div>
+        <span class="stars" id="starsText">☆ 0 YILDIZ</span>
+        <span id="killsText" style="margin-left:8px;">Öldürme: 0</span>
+      </div>
+      <div id="modeText" style="color:#7dd3fc; font-weight:600;">Yaya</div>
     </div>
-    <button class="spin" id="spinButton">✦ ÇARKI ÇEVİR ✦</button>
-    <div class="hint">Kategori ve zorluk otomatik belirlenir. Seçim yapmana gerek yok!</div>
-  </section>
 
-  <aside class="side">
-    <section class="panel">
-      <h2>👤 Oyuncu Profili</h2>
-      <input id="playerName" maxlength="20" placeholder="Yeni oyuncunun adı">
-      <button class="add-btn" id="addPlayer">＋ OYUNCU EKLE</button>
-      <div style="margin-top:15px">
-        <label for="playerSelect" style="display:block;color:var(--muted);font-size:12px;margin-bottom:7px">Aktif oyuncu</label>
-        <select id="playerSelect"></select>
-      </div>
-      <div class="stats">
-        <div class="stat"><strong id="played">0</strong><span>Tamamlanan görev</span></div>
-        <div class="stat"><strong id="remaining">30</strong><span>Kalan görev</span></div>
-      </div>
-      <button class="reset-btn" id="resetPlayer">↻ Oyuncunun ilerlemesini sıfırla</button>
-    </section>
-
-    <section class="panel">
-      <h2>🏆 Görev Geçmişi</h2>
-      <div class="history" id="history">
-        <div class="empty">Henüz görev tamamlanmadı.</div>
-      </div>
-    </section>
-  </aside>
-
-</div>
-</main>
-
-<div class="result" id="result">
-  <div class="result-card">
-    <div class="result-icon" id="resultIcon">🎯</div>
-    <h2>GÖREVİN BELLİ OLDU!</h2>
-    <div>
-      <span class="tag" id="categoryTag"></span>
-      <span class="tag" id="difficultyTag"></span>
+    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+      <select id="weaponSelect" class="interactive" aria-label="Silah Seç"></select>
+      <div class="stat-card" id="posText" style="font-size:11px; padding:4px 8px;">X: 0 | Z: 0</div>
     </div>
-    <div class="task-text" id="taskText"></div>
-    <button class="close-btn" id="closeResult">ANLADIM!</button>
+  </div>
+
+  <div id="bossBar">
+    <div id="bossName">BOSS</div>
+    <div class="track"><div class="fill" id="bossFill"></div></div>
+  </div>
+
+  <div id="zoomBar">
+    <span id="zoomLabel">DÜRBÜN: 1.0x</span>
+    <input id="zoomSlider" type="range" min="1" max="8" step="0.1" value="1" />
+  </div>
+
+  <div id="joyBase"><div id="joyKnob"></div></div>
+
+  <div id="wheelWrap">
+    <svg id="wheelSvg" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="40" fill="none" stroke="#facc15" stroke-width="8" />
+      <circle cx="50" cy="50" r="10" fill="none" stroke="#facc15" stroke-width="4" />
+      <line x1="14" y1="50" x2="86" y2="50" stroke="#facc15" stroke-width="6" />
+      <line x1="50" y1="50" x2="50" y2="88" stroke="#facc15" stroke-width="6" />
+    </svg>
+  </div>
+
+  <div class="action-cluster" id="footControls">
+    <div class="btn-pad btn-fire" data-hold="fire">ATEŞ</div>
+    <div class="btn-pad" id="scope2xBtn">2X DÜRBÜN</div>
+    <div class="btn-pad" data-hold="jump">ZIPLA</div>
+    <div class="btn-pad" id="enterBtn">BİN / İN</div>
+    <div class="btn-pad" id="prevWepBtn">ÖNCEKİ SİLAH</div>
+    <div class="btn-pad" id="nextWepBtn">SONRAKİ SİLAH</div>
+  </div>
+
+  <div class="action-cluster" id="carControls" style="display:none;">
+    <div class="btn-pad" data-hold="fwd">İLERİ</div>
+    <div class="btn-pad" data-hold="rev">GERİ</div>
+    <div class="btn-pad btn-turbo" data-hold="turbo">TURBO</div>
+    <div class="btn-pad" id="exitCarBtn">İN</div>
+    <div class="btn-pad btn-fire" data-hold="fire">ATEŞ</div>
+    <div class="btn-pad" id="nextWepBtnCar">SİLAH</div>
+  </div>
+
+  <div class="action-cluster" id="planeControls" style="display:none;">
+    <div class="btn-pad" data-hold="fwd">GAZ</div>
+    <div class="btn-pad btn-turbo" data-hold="turbo">TURBO</div>
+    <div class="btn-pad" data-hold="up">YÜKSEL</div>
+    <div class="btn-pad" data-hold="down">ALÇAL</div>
+    <div class="btn-pad btn-fire" data-hold="fire">UÇAK ATEŞ</div>
+    <div class="btn-pad" id="exitPlaneBtn">İN</div>
   </div>
 </div>
 
-<footer>GÖREV ÇARKI • Her oyuncunun ilerlemesi bu cihazda saklanır.</footer>
+<div id="startOverlay">
+  <h1 style="margin:0; font-size:26px; letter-spacing:1px;">SAN ANDREAS 3D</h1>
+  <p style="margin:8px 0 0; max-width:340px; font-size:13px; color:#e0f2fe; line-height:1.45;">
+    Geniş şehir ve havaalanı pisti, 10 araba, 4 silahlı uçak, 24 silah, kesintisiz lazer ışını, sadece patlayıcı silahlarda patlama, 1.0x–8.0x dürbün, 100 HP ölümsüzlük ve her 5 öldürmede +1 yıldız.
+  </p>
+  <button id="startBtn" type="button">OYUNA BAŞLA</button>
+</div>
 
-<script>
-const tasks = [
-  // ZİHİNSEL
-  {c:"Zihinsel",d:"Kolay",t:"Bir dakika içinde aklına gelen 10 hayvanı say.",i:"🧠"},
-  {c:"Zihinsel",d:"Kolay",t:"Alfabeden başlayarak 10 şehir ismi bul.",i:"🧠"},
-  {c:"Zihinsel",d:"Orta",t:"30 saniyede 8 tane meyve ismi bul.",i:"🧠"},
-  {c:"Zihinsel",d:"Orta",t:"Bir kelime seç ve o kelimeyle 5 farklı cümle kur.",i:"🧠"},
-  {c:"Zihinsel",d:"Zor",t:"Bir dakika içinde 15 farklı meslek say.",i:"🧠"},
-  {c:"Zihinsel",d:"Zor",t:"Aklından 100'den geriye doğru 7'şer say.",i:"🧠"},
+<script type="module">
+import * as THREE from 'three';
 
-  // BEDENSEL
-  {c:"Bedensel",d:"Kolay",t:"Olduğun yerde 10 kez yavaşça zıpla.",i:"🏃"},
-  {c:"Bedensel",d:"Kolay",t:"20 saniye boyunca olduğun yerde yürü.",i:"🏃"},
-  {c:"Bedensel",d:"Orta",t:"15 saniye boyunca tek ayak üzerinde dengeni koru.",i:"🏃"},
-  {c:"Bedensel",d:"Orta",t:"Kollarını kullanarak 20 saniye boyunca daireler çiz.",i:"🏃"},
-  {c:"Bedensel",d:"Zor",t:"30 saniye boyunca dengeni bozmadan tek ayak üzerinde dur.",i:"🏃"},
-  {c:"Bedensel",d:"Zor",t:"Bir dakika boyunca yavaş tempoda yerinde yürü.",i:"🏃"},
+const WORLD_HALF = 260;
+const INVINCIBLE_HP = 100;
 
-  // HAFIZA
-  {c:"Hafıza",d:"Kolay",t:"Etrafındaki 5 nesneye bak, gözlerini kapat ve say.",i:"🧩"},
-  {c:"Hafıza",d:"Kolay",t:"Bugün yaptığın 5 şeyi sırayla anlat.",i:"🧩"},
-  {c:"Hafıza",d:"Orta",t:"Birinin söylediği 6 kelimeyi sırayla tekrar et.",i:"🧩"},
-  {c:"Hafıza",d:"Orta",t:"Bulunduğun odadaki 8 nesneyi ezberleyip say.",i:"🧩"},
-  {c:"Hafıza",d:"Zor",t:"10 kelimelik bir listeyi bir kez dinleyip hatırlamaya çalış.",i:"🧩"},
-  {c:"Hafıza",d:"Zor",t:"Bir dakika önce gördüğün 10 nesneyi sırayla hatırla.",i:"🧩"},
-
-  // DİKKAT
-  {c:"Dikkat",d:"Kolay",t:"Etrafında mavi renkte 5 nesne bul.",i:"👁️"},
-  {c:"Dikkat",d:"Kolay",t:"Bir dakika boyunca çevrendeki sesleri dikkatlice dinle.",i:"👁️"},
-  {c:"Dikkat",d:"Orta",t:"30 saniyede içinde 'A' harfi bulunan 10 kelime bul.",i:"👁️"},
-  {c:"Dikkat",d:"Orta",t:"Etrafındaki nesnelerden 5 tanesinin yerini ezberle.",i:"👁️"},
-  {c:"Dikkat",d:"Zor",t:"Bir paragraf oku ve içindeki tüm 'E' harflerini say.",i:"👁️"},
-  {c:"Dikkat",d:"Zor",t:"Bir dakika boyunca 2'şer say ve hata yapmamaya çalış.",i:"👁️"},
-
-  // YARATICILIK
-  {c:"Yaratıcılık",d:"Kolay",t:"Hayali bir süper kahraman oluştur ve ona isim ver.",i:"🎨"},
-  {c:"Yaratıcılık",d:"Kolay",t:"Bir kalem için 5 farklı kullanım alanı düşün.",i:"🎨"},
-  {c:"Yaratıcılık",d:"Orta",t:"30 saniyede kısa ve komik bir hikâye uydur.",i:"🎨"},
-  {c:"Yaratıcılık",d:"Orta",t:"Hiç var olmayan bir icat tasarla ve anlat.",i:"🎨"},
-  {c:"Yaratıcılık",d:"Zor",t:"Üç rastgele kelime kullanarak kısa bir hikâye oluştur.",i:"🎨"},
-  {c:"Yaratıcılık",d:"Zor",t:"Bir dakika içinde hayali bir oyun tasarla ve kurallarını açıkla.",i:"🎨"}
+const WEAPONS = [
+  { id: 'pistol', name: '1. 9mm Tabanca', fireRate: 0.22, damage: 24, speed: 95, color: 0xfef08a, kind: 'bullet' },
+  { id: 'deagle', name: '2. Desert .50', fireRate: 0.34, damage: 48, speed: 115, color: 0xfbbf24, kind: 'bullet' },
+  { id: 'ak47', name: '3. AK-47', fireRate: 0.11, damage: 22, speed: 110, color: 0xf97316, kind: 'bullet' },
+  { id: 'm4', name: '4. M4 Siber Tüfek', fireRate: 0.09, damage: 20, speed: 120, color: 0x38bdf8, kind: 'bullet' },
+  { id: 'shotgun', name: '5. Pompalı Tüfek', fireRate: 0.62, damage: 18, pellets: 6, speed: 95, color: 0xfdba74, kind: 'bullet' },
+  { id: 'db_shotgun', name: '6. Çift Namlu Av', fireRate: 0.52, damage: 24, pellets: 7, speed: 100, color: 0xfca5a5, kind: 'bullet' },
+  { id: 'sniper', name: '7. Keskin Nişancı', fireRate: 0.85, damage: 140, speed: 180, color: 0x22d3ee, kind: 'bullet' },
+  { id: 'mp5', name: '8. MP5 Hafif', fireRate: 0.08, damage: 15, speed: 100, color: 0xa3e635, kind: 'bullet' },
+  { id: 'minigun', name: '9. Minigun', fireRate: 0.05, damage: 16, speed: 125, color: 0xfacc15, kind: 'bullet' },
+  { id: 'exp_minigun', name: '10. Patlayıcı Minigun 💥', fireRate: 0.12, damage: 55, speed: 115, color: 0xff5500, kind: 'explosive', blastRadius: 8 },
+  { id: 'rocket', name: '11. Roketatar 💥', fireRate: 0.75, damage: 180, speed: 68, color: 0xef4444, kind: 'explosive', blastRadius: 13 },
+  { id: 'homing', name: '12. Güdümlü Füze 💥', fireRate: 0.85, damage: 210, speed: 74, color: 0xf43f5e, kind: 'explosive', blastRadius: 15 },
+  { id: 'graviton', name: '13. Graviton Yıkım Topu 💥', fireRate: 0.95, damage: 260, speed: 62, color: 0xc084fc, kind: 'explosive', blastRadius: 18 },
+  { id: 'laser_beam', name: '14. Sürekli Lazer Işını', fireRate: 0.04, damage: 9, color: 0xff1e56, kind: 'beam' },
+  { id: 'doom_beam', name: '15. Kıyamet Işını', fireRate: 0.04, damage: 16, color: 0x00f5d4, kind: 'beam' },
+  { id: 'plasma_pistol', name: '16. Plazma Tabancası', fireRate: 0.24, damage: 36, speed: 95, color: 0x06b6d4, kind: 'plasma' },
+  { id: 'plasma_rifle', name: '17. Plazma Tüfeği', fireRate: 0.12, damage: 30, speed: 115, color: 0x3b82f6, kind: 'plasma' },
+  { id: 'railgun', name: '18. Raylı Tüfek', fireRate: 0.65, damage: 165, speed: 210, color: 0x67e8f9, kind: 'plasma' },
+  { id: 'tesla', name: '19. Tesla Yıldırım Topu', fireRate: 0.18, damage: 38, speed: 105, color: 0x818cf8, kind: 'plasma' },
+  { id: 'void_orb', name: '20. Hiçlik Küresi', fireRate: 0.45, damage: 75, speed: 78, color: 0xa855f7, kind: 'plasma' },
+  { id: 'cryo', name: '21. Buz / Kriyojenik', fireRate: 0.16, damage: 28, speed: 95, color: 0x7dd3fc, kind: 'plasma' },
+  { id: 'solar', name: '22. Güneş Patlaması Işını', fireRate: 0.04, damage: 13, color: 0xfde047, kind: 'beam' },
+  { id: 'arc_lance', name: '23. Ark Mızrağı', fireRate: 0.28, damage: 64, speed: 140, color: 0x2dd4bf, kind: 'plasma' },
+  { id: 'chrono', name: '24. Kronos Işını', fireRate: 0.04, damage: 14, color: 0xe879f9, kind: 'beam' }
 ];
 
-const colors = {
-  Zihinsel:"#7657e8",
-  Bedensel:"#e45d78",
-  Hafıza:"#168f9b",
-  Dikkat:"#d28b32",
-  Yaratıcılık:"#3977d8"
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x7ec8f8);
+scene.fog = new THREE.Fog(0x9bd6fb, 140, 420);
+
+const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.2, 650);
+
+const renderer = new THREE.WebGLRenderer({
+  canvas: document.getElementById('gameCanvas'),
+  antialias: true,
+  powerPreference: 'high-performance'
+});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.35;
+renderer.shadowMap.enabled = false;
+
+const ambientLight = new THREE.AmbientLight(0xffffff, 1.25);
+scene.add(ambientLight);
+
+const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x4ade80, 1.35);
+scene.add(hemiLight);
+
+const sunLight = new THREE.DirectionalLight(0xfffbeb, 2.0);
+sunLight.position.set(120, 220, 90);
+scene.add(sunLight);
+
+// Ground & Airport Runway
+const groundGeo = new THREE.PlaneGeometry(WORLD_HALF * 2.4, WORLD_HALF * 2.4);
+const groundMat = new THREE.MeshLambertMaterial({ color: 0x4da658 });
+const ground = new THREE.Mesh(groundGeo, groundMat);
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+
+const roadMat = new THREE.MeshLambertMaterial({ color: 0x374151 });
+const stripeMat = new THREE.MeshLambertMaterial({ color: 0xfef08a });
+for (let pos = -180; pos <= 180; pos += 90) {
+  const roadNS = new THREE.Mesh(new THREE.BoxGeometry(18, 0.12, WORLD_HALF * 2), roadMat);
+  roadNS.position.set(pos, 0.06, 0);
+  scene.add(roadNS);
+
+  const roadEW = new THREE.Mesh(new THREE.BoxGeometry(WORLD_HALF * 2, 0.12, 18), roadMat);
+  roadEW.position.set(0, 0.06, pos);
+  scene.add(roadEW);
+}
+
+// Airport Runway on south-east side
+const runway = new THREE.Mesh(new THREE.BoxGeometry(28, 0.14, 240), new THREE.MeshLambertMaterial({ color: 0x1f2937 }));
+runway.position.set(145, 0.07, 110);
+scene.add(runway);
+for (let z = 0; z <= 210; z += 24) {
+  const mark = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.16, 10), stripeMat);
+  mark.position.set(145, 0.08, z);
+  scene.add(mark);
+}
+
+// Buildings
+const buildingColliders = [];
+const bldgColors = [0x93c5fd, 0xfcd34d, 0xfca5a5, 0xc4b5fd, 0x86efac, 0xe2e8f0];
+for (let gx = -210; gx <= 210; gx += 45) {
+  for (let gz = -210; gz <= 210; gz += 45) {
+    if (Math.abs(gx % 90) < 16 || Math.abs(gz % 90) < 16) continue;
+    if (gx > 110 && gz > -20) continue; // Keep runway clear
+    if (Math.abs(gx) < 28 && Math.abs(gz) < 28) continue;
+    const w = 18 + ((Math.abs(gx * 7 + gz * 13)) % 10);
+    const d = 18 + ((Math.abs(gx * 11 + gz * 3)) % 10);
+    const h = 14 + ((Math.abs(gx * 5 + gz * 17)) % 36);
+    const mat = new THREE.MeshLambertMaterial({ color: bldgColors[(Math.abs(gx + gz)) % bldgColors.length] });
+    const bldg = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    bldg.position.set(gx, h / 2, gz);
+    scene.add(bldg);
+    buildingColliders.push({ x: gx, z: gz, hw: w / 2 + 0.6, hd: d / 2 + 0.6 });
+  }
+}
+
+function createHumanoid(shirtColor = 0x2563eb, pantsColor = 0x1e293b, skinColor = 0xfbbf24, scale = 1) {
+  const root = new THREE.Group();
+  const torsoMat = new THREE.MeshLambertMaterial({ color: shirtColor });
+  const limbMat = new THREE.MeshLambertMaterial({ color: pantsColor });
+  const skinMat = new THREE.MeshLambertMaterial({ color: skinColor });
+
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.05, 0.42), torsoMat);
+  torso.position.y = 1.45;
+  root.add(torso);
+
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.52, 0.52), skinMat);
+  head.position.y = 2.28;
+  root.add(head);
+
+  const leftArmPivot = new THREE.Group();
+  leftArmPivot.position.set(-0.52, 1.9, 0);
+  const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.9, 0.26), skinMat);
+  leftArm.position.y = -0.38;
+  leftArmPivot.add(leftArm);
+  root.add(leftArmPivot);
+
+  const rightArmPivot = new THREE.Group();
+  rightArmPivot.position.set(0.52, 1.9, 0);
+  const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.9, 0.26), skinMat);
+  rightArm.position.y = -0.38;
+  const gunMesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.2, 0.85), new THREE.MeshLambertMaterial({ color: 0x111827 }));
+  gunMesh.position.set(0, -0.72, 0.35);
+  rightArmPivot.add(rightArm, gunMesh);
+  root.add(rightArmPivot);
+
+  const leftLegPivot = new THREE.Group();
+  leftLegPivot.position.set(-0.2, 0.95, 0);
+  const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.95, 0.3), limbMat);
+  leftLeg.position.y = -0.475;
+  leftLegPivot.add(leftLeg);
+  root.add(leftLegPivot);
+
+  const rightLegPivot = new THREE.Group();
+  rightLegPivot.position.set(0.2, 0.95, 0);
+  const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.95, 0.3), limbMat);
+  rightLeg.position.y = -0.475;
+  rightLegPivot.add(rightLeg);
+  root.add(rightLegPivot);
+
+  root.scale.setScalar(scale);
+  root.userData = { leftArmPivot, rightArmPivot, leftLegPivot, rightLegPivot, walkPhase: 0 };
+  return root;
+}
+
+function animateHumanoid(rig, speedRatio, dt) {
+  const ud = rig.userData;
+  if (speedRatio > 0.05) {
+    ud.walkPhase += dt * (6 + speedRatio * 8);
+    const swing = Math.sin(ud.walkPhase) * 0.75 * Math.min(speedRatio, 1.3);
+    ud.leftLegPivot.rotation.x = swing;
+    ud.rightLegPivot.rotation.x = -swing;
+    ud.leftArmPivot.rotation.x = -swing * 0.8;
+    ud.rightArmPivot.rotation.x = swing * 0.6;
+  } else {
+    ud.leftLegPivot.rotation.x *= 0.8;
+    ud.rightLegPivot.rotation.x *= 0.8;
+    ud.leftArmPivot.rotation.x *= 0.8;
+    ud.rightArmPivot.rotation.x = -0.35;
+  }
+}
+
+const playerRig = createHumanoid(0x0284c7, 0x1e293b, 0xfbbf24, 1);
+playerRig.position.set(0, 0, 15);
+scene.add(playerRig);
+
+const playerState = {
+  pos: playerRig.position,
+  velY: 0,
+  yaw: 0,
+  pitch: 0.12,
+  onGround: true,
+  hp: INVINCIBLE_HP,
+  kills: 0,
+  wantedStars: 0,
+  weaponIdx: 0,
+  fireCooldown: 0,
+  mode: 'foot', // 'foot' | 'car' | 'plane'
+  vehicle: null,
+  scope2x: false,
+  zoom: 1.0
 };
 
-const canvas = document.getElementById("wheel");
-const ctx = canvas.getContext("2d");
-const step = Math.PI * 2 / tasks.length;
-const wheel = document.getElementById("wheel");
-const spinButton = document.getElementById("spinButton");
-const playerSelect = document.getElementById("playerSelect");
-
-let rotation = 0;
-let spinning = false;
-let selectedTask = null;
-
-function drawWheel(){
-  const cx=380, cy=380, radius=365;
-  tasks.forEach((task,index)=>{
-    const start=index*step-Math.PI/2;
-    const end=start+step;
-    ctx.beginPath();
-    ctx.moveTo(cx,cy);
-    ctx.arc(cx,cy,radius,start,end);
-    ctx.closePath();
-    ctx.fillStyle=colors[task.c];
-    ctx.fill();
-    ctx.strokeStyle="#ffffff55";
-    ctx.lineWidth=2;
-    ctx.stroke();
-
-    const mid=start+step/2;
-    ctx.save();
-    ctx.translate(cx+Math.cos(mid)*260,cy+Math.sin(mid)*260);
-    ctx.rotate(mid+Math.PI/2);
-    ctx.fillStyle="#fff";
-    ctx.font="bold 13px Arial";
-    ctx.textAlign="center";
-    ctx.fillText(task.c==="Yaratıcılık"?"YAR.":task.c.toUpperCase().slice(0,5),0,-5);
-    ctx.font="bold 12px Arial";
-    ctx.fillText(task.d==="Kolay"?"KOLAY":task.d==="Orta"?"ORTA":"ZOR",0,12);
-    ctx.restore();
-  });
-
-  ctx.beginPath();
-  ctx.arc(cx,cy,78,0,Math.PI*2);
-  ctx.fillStyle="#111a30";
-  ctx.fill();
-  ctx.lineWidth=8;
-  ctx.strokeStyle="#ffffff";
-  ctx.stroke();
-  ctx.fillStyle="#fff";
-  ctx.textAlign="center";
-  ctx.font="900 23px Arial";
-  ctx.fillText("ŞANS",cx,cy+8);
-}
-drawWheel();
-
-// Oyuncu kayıt sistemi
-const STORAGE_KEY="gorevCarkiPlayersV2";
-let players=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
-
-if(!Array.isArray(players)||players.length===0){
-  players=[{name:"Oyuncu 1",played:0,used:[],history:[]}];
-}
-
-let activePlayer=0;
-
-function savePlayers(){
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(players));
-}
-
-function renderPlayers(){
-  playerSelect.innerHTML="";
-  players.forEach((p,i)=>{
-    const option=document.createElement("option");
-    option.value=i;
-    option.textContent=p.name;
-    playerSelect.appendChild(option);
-  });
-  playerSelect.value=activePlayer;
-  updateStats();
-}
-
-function updateStats(){
-  const p=players[activePlayer];
-  document.getElementById("played").textContent=p.played;
-  document.getElementById("remaining").textContent=tasks.length-p.used.length;
-
-  const history=document.getElementById("history");
-  if(!p.history.length){
-    history.innerHTML='<div class="empty">Henüz görev tamamlanmadı.</div>';
-  }else{
-    history.innerHTML="";
-    p.history.slice().reverse().forEach(item=>{
-      const div=document.createElement("div");
-      div.className="history-item";
-      const title=document.createElement("b");
-      title.textContent=item.category+" • "+item.difficulty;
-      const detail=document.createElement("div");
-      detail.textContent=item.task;
-      div.append(title,detail);
-      history.appendChild(div);
-    });
-  }
-}
-
-document.getElementById("addPlayer").addEventListener("click",()=>{
-  const input=document.getElementById("playerName");
-  const name=input.value.trim();
-  if(!name){alert("Önce oyuncunun adını yaz!");return;}
-  if(players.some(p=>p.name.toLowerCase()===name.toLowerCase())){
-    alert("Bu isim zaten kayıtlı.");return;
-  }
-  players.push({name,played:0,used:[],history:[]});
-  activePlayer=players.length-1;
-  input.value="";
-  savePlayers();
-  renderPlayers();
-});
-
-document.getElementById("playerName").addEventListener("keydown",e=>{
-  if(e.key==="Enter")document.getElementById("addPlayer").click();
-});
-
-playerSelect.addEventListener("change",()=>{
-  activePlayer=Number(playerSelect.value);
-  updateStats();
-});
-
-document.getElementById("resetPlayer").addEventListener("click",()=>{
-  if(!confirm("Bu oyuncunun görev geçmişi ve ilerlemesi sıfırlansın mı?"))return;
-  players[activePlayer].played=0;
-  players[activePlayer].used=[];
-  players[activePlayer].history=[];
-  savePlayers();
-  updateStats();
-});
-
-function showResult(task){
-  document.getElementById("resultIcon").textContent=task.i;
-  document.getElementById("categoryTag").textContent="Kategori: "+task.c;
-  document.getElementById("categoryTag").style.background=colors[task.c];
-  document.getElementById("difficultyTag").textContent="Zorluk: "+task.d;
-  document.getElementById("difficultyTag").style.background=
-    task.d==="Kolay"?"#18865c":task.d==="Orta"?"#b7791f":"#b43d55";
-  document.getElementById("taskText").textContent=task.t;
-  document.getElementById("result").classList.add("show");
-}
-
-spinButton.addEventListener("click",()=>{
-  if(spinning)return;
-  const p=players[activePlayer];
-
-  // Her görev bitene kadar aynı oyuncuya tekrar gelmez.
-  if(p.used.length>=tasks.length){
-    alert("Bu oyuncu bütün görevleri tamamladı! İlerlemesini sıfırlayabilirsin.");
-    return;
-  }
-
-  let available=tasks.map((_,i)=>i).filter(i=>!p.used.includes(i));
-  const chosen=available[Math.floor(Math.random()*available.length)];
-  selectedTask=tasks[chosen];
-
-  const segmentCenter=chosen*step-Math.PI/2+step/2;
-  const desired=(((-Math.PI/2-segmentCenter)%(Math.PI*2))+(Math.PI*2))%(Math.PI*2);
-  const current=((rotation%(Math.PI*2))+(Math.PI*2))%(Math.PI*2);
-  const extra=(desired-current+Math.PI*2)%(Math.PI*2);
-  rotation+=Math.PI*2*(6+Math.random()*3)+extra;
-
-  spinning=true;
-  spinButton.disabled=true;
-  spinButton.textContent="ÇARK DÖNÜYOR...";
-  wheel.style.transform=`rotate(${rotation}rad)`;
-});
-
-wheel.addEventListener("transitionend",()=>{
-  if(!spinning)return;
-  spinning=false;
-  spinButton.disabled=false;
-  spinButton.textContent="✦ TEKRAR ÇEVİR ✦";
-
-  const p=players[activePlayer];
-  const index=tasks.indexOf(selectedTask);
-  if(index!==-1&&!p.used.includes(index)){
-    p.used.push(index);
-    p.played++;
-    p.history.push({
-      category:selectedTask.c,
-      difficulty:selectedTask.d,
-      task:selectedTask.t
-    });
-    savePlayers();
-    updateStats();
-  }
-  showResult(selectedTask);
-});
-
-document.getElementById("closeResult").addEventListener("click",()=>{
-  document.getElementById("result").classList.remove("show");
-});
-
-document.getElementById("result").addEventListener("click",e=>{
-  if(e.target.id==="result"){
-    e.currentTarget.classList.remove("show");
-  }
-});
-
-renderPlayers();
-</script>
-</body>
-</html>
+// 10 Drivable Cars
+const cars = [];
+const carColors = [0xef4444, 0x3b82f6, 0xf59
