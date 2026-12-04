@@ -3,332 +3,353 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GTA Winter City - Hareket Testi</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stick Arena</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#101827;font-family:Arial;color:white}
-#hud{
- position:fixed;top:15px;left:15px;z-index:5;
- background:#101827cc;padding:14px 18px;border-radius:12px;
- border:1px solid #ffffff30;line-height:1.7
-}
-#help{
- position:fixed;bottom:15px;left:50%;transform:translateX(-50%);
- background:#101827dd;padding:12px 18px;border-radius:12px;
- text-align:center;white-space:nowrap;font-size:14px
-}
-#status{color:#8df5ae;font-weight:bold}
+body{margin:0;background:#111827;color:white;font-family:Arial}
+header{padding:18px;background:#202d43;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;color:#70a5ff}
+main{max-width:950px;margin:20px auto;padding:12px}
+.panel{background:#202d43;border-radius:15px;padding:18px;margin-bottom:15px}
+button{background:#477cff;color:white;border:0;padding:12px 18px;border-radius:9px;font-weight:bold;cursor:pointer;margin:4px}
+button:hover{filter:brightness(1.2)}
+.tabs{display:flex;flex-wrap:wrap}
+canvas{width:100%;background:linear-gradient(#a9dcff,#e9f6ff);border-radius:12px}
+.hud{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.stat{background:#111827;padding:10px;border-radius:8px}
+.hidden{display:none!important}
+.item{background:#111827;padding:15px;border-radius:10px;min-width:140px;flex:1}
+.items{display:flex;gap:10px;flex-wrap:wrap}
+.muted{color:#b7c7df}
+#message{color:#ffda72;font-weight:bold;min-height:25px}
 </style>
 </head>
 <body>
+<header>
+<h1>⚔ STICK ARENA</h1>
+<div>🪙 <span id="coins">100</span></div>
+</header>
 
-<div id="hud">
- <b>❄ GTA: WINTER CITY</b><br>
- Hareket: WASD<br>
- Koşma: SHIFT<br>
- Zıplama: SPACE<br>
- <span id="status">DURUYOR</span>
+<main>
+<div class="tabs">
+<button onclick="tab('menu')">Ana Menü</button>
+<button onclick="tab('shop')">Mağaza</button>
+<button onclick="tab('wardrobe')">Karakterim</button>
 </div>
 
-<div id="help">WASD: Hareket | SHIFT: Koş | SPACE: Zıpla | Fare: Kamerayı döndür</div>
+<section id="menu" class="panel">
+<h2>Dövüşe hazır mısın?</h2>
+<p class="muted">Botla savaş, kazan, jeton topla ve karakterini geliştir!</p>
+<button onclick="startGame()">DÖVÜŞE BAŞLA</button>
+<p>🏆 Galibiyet: <span id="wins">0</span></p>
+<p class="muted">A/D: Hareket | W: Zıpla | J: Yumruk | K: Tekme | Space: Savunma</p>
+</section>
 
-<script type="importmap">
-{
- "imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
- }
+<section id="fight" class="panel hidden">
+<div class="hud">
+<div class="stat">SEN: <span id="hp1">100</span>%</div>
+<div class="stat">BOT: <span id="hp2">100</span>%</div>
+</div>
+<canvas id="game" width="900" height="430"></canvas>
+<p id="message"></p>
+<button onclick="tab('menu');stopGame()">Menüye dön</button>
+</section>
+
+<section id="shop" class="panel hidden">
+<h2>🛒 Kıyafet Mağazası</h2>
+<div class="items" id="shopItems"></div>
+</section>
+
+<section id="wardrobe" class="panel hidden">
+<h2>👕 Karakterim</h2>
+<div class="items" id="wardrobeItems"></div>
+</section>
+</main>
+
+<script>
+const outfits=[
+{id:"black",name:"Klasik",color:"#20242c",price:0},
+{id:"blue",name:"Mavi Ninja",color:"#2788ff",price:60},
+{id:"red",name:"Alev",color:"#ff5151",price:90},
+{id:"gold",name:"Altın Savaşçı",color:"#f4bd35",price:150},
+{id:"green",name:"Neon",color:"#55e58a",price:120}
+];
+
+let saveData=JSON.parse(localStorage.getItem("stickArena"))||
+{coins:100,wins:0,owned:["black"],equipped:"black"};
+
+let player,bot,keys={},running=false,raf=0,last=0;
+let botTimer=0;
+
+function save(){
+localStorage.setItem("stickArena",JSON.stringify(saveData));
+refresh();
 }
-</script>
 
-<script type="module">
-import * as THREE from "three";
+function refresh(){
+document.getElementById("coins").textContent=saveData.coins;
+document.getElementById("wins").textContent=saveData.wins;
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9bc9e8);
-scene.fog = new THREE.Fog(0x9bc9e8,35,110);
+document.getElementById("shopItems").innerHTML=outfits.map(o=>`
+<div class="item">
+<h3 style="color:${o.color}">${o.name}</h3>
+<p>${o.price} jeton</p>
+<button ${saveData.owned.includes(o.id)?"disabled":""}
+onclick="buy('${o.id}')">
+${saveData.owned.includes(o.id)?"Satın alındı":"Satın al"}
+</button>
+</div>`).join("");
 
-const camera = new THREE.PerspectiveCamera(
- 65,innerWidth/innerHeight,0.1,300
-);
+document.getElementById("wardrobeItems").innerHTML=
+saveData.owned.map(id=>{
+let o=outfits.find(x=>x.id===id);
+return `<div class="item">
+<h3 style="color:${o.color}">${o.name}</h3>
+<button onclick="equip('${id}')" ${saveData.equipped===id?"disabled":""}>
+${saveData.equipped===id?"Üzerinde":"Giy"}
+</button></div>`;
+}).join("");
+}
 
-const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-document.body.appendChild(renderer.domElement);
+function buy(id){
+let o=outfits.find(x=>x.id===id);
+if(!o||saveData.owned.includes(id))return;
+if(saveData.coins<o.price){alert("Yeterli jetonun yok!");return}
+saveData.coins-=o.price;
+saveData.owned.push(id);
+save();
+}
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x657080,2));
+function equip(id){
+if(saveData.owned.includes(id)){
+saveData.equipped=id;
+save();
+}
+}
 
-const sun = new THREE.DirectionalLight(0xffffff,2);
-sun.position.set(-15,25,10);
-sun.castShadow=true;
-scene.add(sun);
+function tab(name){
+stopGame();
+["menu","fight","shop","wardrobe"].forEach(x=>{
+document.getElementById(x).classList.toggle("hidden",x!==name);
+});
+}
+
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+function fighter(x,color){
+return {x,y:320,vx:0,vy:0,hp:100,color,face:1,
+attack:0,kind:"punch",guard:false,stun:0};
+}
+
+function startGame(){
+tab("fight");
+player=fighter(250,outfits.find(o=>o.id===saveData.equipped).color);
+bot=fighter(650,"#e34d58");
+keys={};
+botTimer=0;
+last=0;
+document.getElementById("message").textContent="";
+running=true;
+raf=requestAnimationFrame(loop);
+}
+
+function stopGame(){
+running=false;
+cancelAnimationFrame(raf);
+}
+
+window.addEventListener("keydown",e=>{
+let k=e.key.toLowerCase();
+keys[k]=true;
+if([" ","arrowup","arrowleft","arrowright"].includes(k))e.preventDefault();
+if(k==="j")attack(player,"punch");
+if(k==="k")attack(player,"kick");
+});
+
+window.addEventListener("keyup",e=>{
+keys[e.key.toLowerCase()]=false;
+});
+
+function attack(f,kind){
+if(!running||f.attack>0||f.stun>0)return;
+f.attack=kind==="kick"?25:18;
+f.kind=kind;
+}
+
+function hit(a,b){
+if(a.attack===12||a.attack===16){
+let range=a.kind==="kick"?85:65;
+if(Math.abs(a.x-b.x)<range&&Math.abs(a.y-b.y)<65){
+if(!b.guard){
+b.hp=Math.max(0,b.hp-(a.kind==="kick"?13:9));
+b.stun=12;
+}else{
+b.hp=Math.max(0,b.hp-2);
+}
+}
+}
+}
+
+function update(dt){
+for(let f of [player,bot]){
+f.attack=Math.max(0,f.attack-dt);
+f.stun=Math.max(0,f.stun-dt);
+f.guard=false;
+}
+
+player.face=bot.x>player.x?1:-1;
+bot.face=player.x>bot.x?1:-1;
+
+if(player.stun<=0){
+if(keys.a)player.vx=-3.2;
+else if(keys.d)player.vx=3.2;
+else player.vx*=0.75;
+
+if(keys.w&&player.y>=320)player.vy=-11;
+player.guard=!!keys[" "];
+}
+
+if(bot.stun<=0){
+let distance=player.x-bot.x;
+if(Math.abs(distance)>70){
+bot.vx=Math.sign(distance)*2;
+}else{
+bot.vx*=0.7;
+bot.guard=Math.random()<0.012;
+if(botTimer<=0&&Math.random()<0.06){
+attack(bot,Math.random()<0.5?"punch":"kick");
+botTimer=45;
+}
+}
+}
+
+botTimer=Math.max(0,botTimer-dt);
+
+for(let f of [player,bot]){
+f.x+=f.vx*dt;
+f.vy+=0.55*dt;
+f.y+=f.vy*dt;
+if(f.y>320){f.y=320;f.vy=0}
+f.x=Math.max(35,Math.min(865,f.x));
+}
+
+hit(player,bot);
+hit(bot,player);
+
+document.getElementById("hp1").textContent=Math.ceil(player.hp);
+document.getElementById("hp2").textContent=Math.ceil(bot.hp);
+
+if(bot.hp<=0){
+running=false;
+saveData.wins++;
+saveData.coins+=25;
+save();
+document.getElementById("message").textContent="KAZANDIN! +25 JETON 🎉";
+}
+if(player.hp<=0){
+running=false;
+document.getElementById("message").textContent="BOT KAZANDI! Tekrar deneyebilirsin.";
+}
+}
+
+function drawFighter(f){
+ctx.save();
+ctx.translate(f.x,f.y);
+ctx.scale(f.face,1);
+ctx.strokeStyle=f.color;
+ctx.lineWidth=8;
+ctx.lineCap="round";
+
+ctx.beginPath();
+ctx.arc(0,-78,18,0,Math.PI*2);
+ctx.stroke();
+
+ctx.beginPath();
+ctx.moveTo(0,-58);
+ctx.lineTo(0,-5);
+ctx.stroke();
+
+ctx.lineWidth=7;
+ctx.beginPath();
+ctx.moveTo(0,-48);
+
+if(f.attack>0){
+ctx.lineTo(28,-40);
+ctx.lineTo(f.kind==="kick"?55:-5,-40);
+}else if(f.guard){
+ctx.lineTo(18,-68);
+ctx.lineTo(5,-77);
+}else{
+ctx.lineTo(25,-25);
+ctx.moveTo(0,-48);
+ctx.lineTo(-23,-24);
+}
+ctx.stroke();
+
+ctx.beginPath();
+ctx.moveTo(0,-5);
+if(f.attack>0&&f.kind==="kick"){
+ctx.lineTo(25,-2);
+ctx.lineTo(55,-30);
+}else{
+ctx.lineTo(20,0);
+ctx.lineTo(26,28);
+ctx.moveTo(0,-5);
+ctx.lineTo(-17,0);
+ctx.lineTo(-23,28);
+}
+ctx.stroke();
+ctx.restore();
+}
+
+function draw(){
+ctx.clearRect(0,0,900,430);
+
+let gradient=ctx.createLinearGradient(0,0,0,430);
+gradient.addColorStop(0,"#a9dcff");
+gradient.addColorStop(1,"#effaff");
+ctx.fillStyle=gradient;
+ctx.fillRect(0,0,900,430);
+
+// Arka plan
+ctx.fillStyle="#a5c8db";
+ctx.beginPath();
+ctx.moveTo(0,340);
+ctx.lineTo(150,210);
+ctx.lineTo(300,340);
+ctx.lineTo(460,190);
+ctx.lineTo(650,340);
+ctx.lineTo(790,220);
+ctx.lineTo(900,340);
+ctx.fill();
 
 // Zemin
-const ground = new THREE.Mesh(
- new THREE.PlaneGeometry(300,300),
- new THREE.MeshStandardMaterial({color:0xdce9f2})
-);
-ground.rotation.x=-Math.PI/2;
-ground.receiveShadow=true;
-scene.add(ground);
+ctx.fillStyle="#79bd68";
+ctx.fillRect(0,340,900,90);
+ctx.fillStyle="#4c9650";
+ctx.fillRect(0,340,900,8);
 
-// Yol
-const road = new THREE.Mesh(
- new THREE.PlaneGeometry(12,180),
- new THREE.MeshStandardMaterial({color:0x333b48})
-);
-road.rotation.x=-Math.PI/2;
-road.position.y=.02;
-road.receiveShadow=true;
-scene.add(road);
+ctx.fillStyle="#27364b";
+ctx.font="bold 17px Arial";
+ctx.fillText("SEN",player.x-15,player.y-120);
+ctx.fillText("BOT",bot.x-15,bot.y-120);
 
-// Yol çizgileri
-for(let z=-85;z<90;z+=9){
- const line=new THREE.Mesh(
-  new THREE.BoxGeometry(.18,.035,4),
-  new THREE.MeshStandardMaterial({color:0xffffff})
- );
- line.position.set(0,.06,z);
- scene.add(line);
+drawFighter(player);
+drawFighter(bot);
 }
 
-// Karakter
-const player = new THREE.Group();
-scene.add(player);
-
-const body = new THREE.Group();
-player.add(body);
-
-const skin = new THREE.MeshStandardMaterial({color:0xe7b58e});
-const jacket = new THREE.MeshStandardMaterial({color:0x1768a5});
-const pants = new THREE.MeshStandardMaterial({color:0x26364f});
-const shoes = new THREE.MeshStandardMaterial({color:0x20242b});
-
-// Gövde
-const torso = new THREE.Mesh(
- new THREE.BoxGeometry(.72,.9,.38),jacket
-);
-torso.position.y=1.45;
-torso.castShadow=true;
-body.add(torso);
-
-// Kafa
-const head = new THREE.Mesh(
- new THREE.SphereGeometry(.27,24,20),skin
-);
-head.position.y=2.12;
-head.castShadow=true;
-body.add(head);
-
-// Bere
-const hat = new THREE.Mesh(
- new THREE.SphereGeometry(.28,20,12,0,Math.PI*2,0,Math.PI/2),
- new THREE.MeshStandardMaterial({color:0xd93636})
-);
-hat.position.y=2.27;
-body.add(hat);
-
-// Kollar ve bacaklar için pivot
-function limb(parent,x,y,length,width,material){
- const pivot=new THREE.Group();
- pivot.position.set(x,y,0);
- parent.add(pivot);
-
- const mesh=new THREE.Mesh(
-  new THREE.BoxGeometry(width,length,width),material
- );
- mesh.position.y=-length/2;
- mesh.castShadow=true;
- pivot.add(mesh);
-
- return pivot;
+function loop(t){
+if(!running)return;
+let dt=Math.min(2,(t-last||16.67)/16.67);
+last=t;
+update(dt);
+draw();
+if(running)raf=requestAnimationFrame(loop);
 }
 
-const leftArm=limb(body,-.48,1.82,.72,.22,skin);
-const rightArm=limb(body,.48,1.82,.72,.22,skin);
-const leftLeg=limb(body,-.22,1,.82,.27,pants);
-const rightLeg=limb(body,.22,1,.82,.27,pants);
-
-// Ayakkabılar
-function addShoe(leg){
- const shoe=new THREE.Mesh(
-  new THREE.BoxGeometry(.3,.17,.46),shoes
- );
- shoe.position.set(0,-.73,.07);
- shoe.castShadow=true;
- leg.add(shoe);
-}
-addShoe(leftLeg);
-addShoe(rightLeg);
-
-// Gölge
-const shadow = new THREE.Mesh(
- new THREE.CircleGeometry(.55,32),
- new THREE.MeshBasicMaterial({color:0x526174,transparent:true,opacity:.25})
-);
-shadow.rotation.x=-Math.PI/2;
-shadow.position.y=.035;
-player.add(shadow);
-
-// Kontroller
-const keys={};
-window.addEventListener("keydown",e=>{
- keys[e.code]=true;
- if(["Space","ArrowUp","ArrowDown"].includes(e.code))e.preventDefault();
-});
-window.addEventListener("keyup",e=>keys[e.code]=false);
-
-let cameraAngle=0;
-let cameraPitch=.25;
-let cameraDistance=7;
-let dragging=false;
-let lastX=0,lastY=0;
-
-renderer.domElement.addEventListener("pointerdown",e=>{
- dragging=true;lastX=e.clientX;lastY=e.clientY;
-});
-window.addEventListener("pointerup",()=>dragging=false);
-window.addEventListener("pointermove",e=>{
- if(!dragging)return;
- cameraAngle-=(e.clientX-lastX)*.006;
- cameraPitch=THREE.MathUtils.clamp(
-  cameraPitch+(e.clientY-lastY)*.003,-.15,.8
- );
- lastX=e.clientX;lastY=e.clientY;
-});
-renderer.domElement.addEventListener("wheel",e=>{
- cameraDistance=THREE.MathUtils.clamp(
-  cameraDistance+e.deltaY*.008,4,12
- );
-});
-
-// Hareket sistemi
-const clock=new THREE.Clock();
-const velocity=new THREE.Vector3();
-let verticalVelocity=0;
-let onGround=true;
-let animationTime=0;
-
-const status=document.getElementById("status");
-
-function animate(){
- requestAnimationFrame(animate);
-
- const dt=Math.min(clock.getDelta(),.04);
- animationTime+=dt;
-
- // Giriş yönü
- let forward=0,side=0;
- if(keys.KeyW)forward+=1;
- if(keys.KeyS)forward-=1;
- if(keys.KeyD)side+=1;
- if(keys.KeyA)side-=1;
-
- const moving=forward!==0||side!==0;
- const running=keys.ShiftLeft||keys.ShiftRight;
-
- let direction=new THREE.Vector3(
-  side,0,-forward
- );
-
- if(direction.length()>0){
-  direction.normalize();
-  direction.applyAxisAngle(
-   new THREE.Vector3(0,1,0),cameraAngle
-  );
- }
-
- const speed=running?8:4.2;
- const targetX=direction.x*speed;
- const targetZ=direction.z*speed;
-
- velocity.x=THREE.MathUtils.damp(velocity.x,targetX,12,dt);
- velocity.z=THREE.MathUtils.damp(velocity.z,targetZ,12,dt);
-
- player.position.x+=velocity.x*dt;
- player.position.z+=velocity.z*dt;
-
- // Karakter hareket yönüne döner
- if(moving){
-  const targetRotation=Math.atan2(direction.x,direction.z);
-  let difference=targetRotation-player.rotation.y;
-  difference=Math.atan2(Math.sin(difference),Math.cos(difference));
-  player.rotation.y+=difference*Math.min(1,dt*10);
- }
-
- // Zıplama
- if(keys.Space&&onGround){
-  verticalVelocity=8;
-  onGround=false;
- }
- verticalVelocity-=20*dt;
- player.position.y+=verticalVelocity*dt;
-
- if(player.position.y<=0){
-  player.position.y=0;
-  verticalVelocity=0;
-  onGround=true;
- }
-
- // Animasyon
- const amount=Math.min(1,Math.hypot(velocity.x,velocity.z)/speed);
- const frequency=running?12:8;
- const swing=moving?Math.sin(animationTime*frequency)*amount:0;
-
- leftLeg.rotation.x=swing*.72;
- rightLeg.rotation.x=-swing*.72;
-
- leftArm.rotation.x=-swing*.65;
- rightArm.rotation.x=swing*.65;
-
- // Yürürken gövdenin hafif hareketi
- body.position.y=onGround?Math.abs(swing)*.035:0;
- body.rotation.z=THREE.MathUtils.damp(
-  body.rotation.z,moving?-side*.035:0,8,dt
- );
-
- // Zıplama sırasında kollar
- if(!onGround){
-  leftArm.rotation.x=-.8;
-  rightArm.rotation.x=-.8;
- }
-
- // Kamera
- const target=new THREE.Vector3(
-  player.position.x,
-  player.position.y+1.4,
-  player.position.z
- );
-
- const horizontal=Math.cos(cameraPitch)*cameraDistance;
- const vertical=Math.sin(cameraPitch)*cameraDistance;
-
- const cameraPosition=new THREE.Vector3(
-  target.x+Math.sin(cameraAngle)*horizontal,
-  target.y+vertical,
-  target.z+Math.cos(cameraAngle)*horizontal
- );
-
- camera.position.lerp(cameraPosition,1-Math.exp(-7*dt));
- camera.lookAt(target);
-
- status.textContent=!onGround?"ZIPLIYOR":
- moving?(running?"KOŞUYOR":"YÜRÜYOR"):"DURUYOR";
-
- renderer.render(scene,camera);
-}
-
-camera.position.set(0,4,8);
-animate();
-
-window.addEventListener("resize",()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
-});
+refresh();
 </script>
 </body>
 </html>
