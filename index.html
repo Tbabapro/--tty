@@ -3,26 +3,47 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Stick Arena</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#111827;color:white;font-family:Arial}
-header{padding:18px;background:#202d43;display:flex;justify-content:space-between;align-items:center}
-h1{margin:0;color:#70a5ff}
-main{max-width:950px;margin:20px auto;padding:12px}
+*{box-sizing:border-box;touch-action:manipulation}
+body{margin:0;background:#101827;color:white;font-family:Arial;overflow-x:hidden}
+button{border:0;border-radius:10px;padding:12px 17px;background:#477cff;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4}
+header{padding:12px 18px;background:#202d43;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;color:#80aaff;font-size:23px}
+main{max-width:1000px;margin:auto;padding:15px}
 .panel{background:#202d43;border-radius:15px;padding:18px;margin-bottom:15px}
-button{background:#477cff;color:white;border:0;padding:12px 18px;border-radius:9px;font-weight:bold;cursor:pointer;margin:4px}
-button:hover{filter:brightness(1.2)}
-.tabs{display:flex;flex-wrap:wrap}
-canvas{width:100%;background:linear-gradient(#a9dcff,#e9f6ff);border-radius:12px}
-.hud{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.stat{background:#111827;padding:10px;border-radius:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
 .hidden{display:none!important}
-.item{background:#111827;padding:15px;border-radius:10px;min-width:140px;flex:1}
-.items{display:flex;gap:10px;flex-wrap:wrap}
+.items{display:flex;flex-wrap:wrap;gap:12px}
+.item{background:#111827;padding:15px;border-radius:12px;flex:1;min-width:140px}
 .muted{color:#b7c7df}
-#message{color:#ffda72;font-weight:bold;min-height:25px}
+#gameScreen{position:fixed;inset:0;background:#101827;z-index:10;display:flex;flex-direction:column}
+#gameTop{padding:8px 12px;background:#202d43;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#game{width:100%;flex:1;min-height:0;display:block;background:#bde4ff}
+#gameBottom{height:150px;background:#172238;display:flex;align-items:center;justify-content:space-between;padding:10px 18px;gap:15px}
+#joystick{width:125px;height:125px;border-radius:50%;background:#ffffff20;border:3px solid #ffffff55;position:relative;touch-action:none;flex-shrink:0}
+#stick{position:absolute;width:49px;height:49px;border-radius:50%;background:#8db5ff;left:35px;top:35px;box-shadow:0 3px 12px #0008}
+.actions{display:flex;gap:12px;align-items:center}
+.action{width:76px;height:76px;border-radius:50%;font-size:12px;border:3px solid #ffffff55;display:flex;align-items:center;justify-content:center;text-align:center;padding:5px}
+#hitBtn{background:#e34c5c}
+#ultiBtn{background:#a65cff}
+#message{color:#ffdb75;font-weight:bold;min-height:25px}
+.hud{display:flex;gap:10px;align-items:center;flex:1;justify-content:space-around}
+.bar{height:12px;background:#3c4556;border-radius:20px;overflow:hidden;width:min(24vw,180px)}
+.fill{height:100%;width:100%;background:#50dc79}
+#ultiFill{height:8px;background:#a65cff;width:0%;border-radius:10px}
+@media(max-width:600px){
+ header h1{font-size:19px}
+ main{padding:9px}
+ #gameTop{padding:7px}
+ #gameBottom{height:135px;padding:7px 10px}
+ #joystick{width:105px;height:105px}
+ #stick{left:27px;top:27px}
+ .action{width:66px;height:66px;font-size:11px}
+ .actions{gap:7px}
+}
 </style>
 </head>
 <body>
@@ -33,27 +54,16 @@ canvas{width:100%;background:linear-gradient(#a9dcff,#e9f6ff);border-radius:12px
 
 <main>
 <div class="tabs">
-<button onclick="tab('menu')">Ana Menü</button>
-<button onclick="tab('shop')">Mağaza</button>
-<button onclick="tab('wardrobe')">Karakterim</button>
+<button onclick="showTab('menu')">Ana Menü</button>
+<button onclick="showTab('shop')">Mağaza</button>
+<button onclick="showTab('wardrobe')">Karakterim</button>
 </div>
 
 <section id="menu" class="panel">
 <h2>Dövüşe hazır mısın?</h2>
-<p class="muted">Botla savaş, kazan, jeton topla ve karakterini geliştir!</p>
+<p class="muted">Botu yen, jeton kazan, yeni ninja görünümleri aç ve özel ultini kullan!</p>
 <button onclick="startGame()">DÖVÜŞE BAŞLA</button>
 <p>🏆 Galibiyet: <span id="wins">0</span></p>
-<p class="muted">A/D: Hareket | W: Zıpla | J: Yumruk | K: Tekme | Space: Savunma</p>
-</section>
-
-<section id="fight" class="panel hidden">
-<div class="hud">
-<div class="stat">SEN: <span id="hp1">100</span>%</div>
-<div class="stat">BOT: <span id="hp2">100</span>%</div>
-</div>
-<canvas id="game" width="900" height="430"></canvas>
-<p id="message"></p>
-<button onclick="tab('menu');stopGame()">Menüye dön</button>
 </section>
 
 <section id="shop" class="panel hidden">
@@ -67,289 +77,349 @@ canvas{width:100%;background:linear-gradient(#a9dcff,#e9f6ff);border-radius:12px
 </section>
 </main>
 
+<section id="gameScreen" class="hidden">
+<div id="gameTop">
+<button onclick="leaveGame()">✕ Çık</button>
+<div class="hud">
+<div>
+<b>SEN</b> <span id="hp1">100</span>
+<div class="bar"><div class="fill" id="bar1"></div></div>
+</div>
+<div>
+<b>BOT</b> <span id="hp2">100</span>
+<div class="bar"><div class="fill" id="bar2" style="background:#ff596b"></div></div>
+</div>
+</div>
+<div style="min-width:65px;text-align:center">
+<div style="font-size:11px">ULTİ</div>
+<div class="bar"><div id="ultiFill"></div></div>
+</div>
+</div>
+
+<canvas id="game" width="1000" height="600"></canvas>
+
+<div id="gameBottom">
+<div id="joystick"><div id="stick"></div></div>
+<div class="actions">
+<button class="action" id="hitBtn">👊<br>VURUŞ</button>
+<button class="action" id="ultiBtn">⚡<br>ULTİ</button>
+</div>
+</div>
+</section>
+
 <script>
 const outfits=[
-{id:"black",name:"Klasik",color:"#20242c",price:0},
-{id:"blue",name:"Mavi Ninja",color:"#2788ff",price:60},
-{id:"red",name:"Alev",color:"#ff5151",price:90},
-{id:"gold",name:"Altın Savaşçı",color:"#f4bd35",price:150},
-{id:"green",name:"Neon",color:"#55e58a",price:120}
+{id:"black",name:"Klasik",color:"#252a35",price:0,ultimate:"Güç Patlaması",desc:"Yüksek hasar"},
+{id:"blue",name:"Mavi Ninja",color:"#2788ff",price:60,ultimate:"Buz Darbesi",desc:"Botu yavaşlatır"},
+{id:"red",name:"Alev",color:"#ff5151",price:90,ultimate:"Alev Dalgası",desc:"Geniş alan saldırısı"},
+{id:"gold",name:"Altın Savaşçı",color:"#f4bd35",price:150,ultimate:"Altın Kalkan",desc:"Hasarı azaltır"},
+{id:"green",name:"Neon",color:"#55e58a",price:120,ultimate:"Hız Fırtınası",desc:"Arka arkaya saldırılar"}
 ];
 
-let saveData=JSON.parse(localStorage.getItem("stickArena"))||
+let data=JSON.parse(localStorage.getItem("stickArena"))||
 {coins:100,wins:0,owned:["black"],equipped:"black"};
 
-let player,bot,keys={},running=false,raf=0,last=0;
-let botTimer=0;
-
 function save(){
-localStorage.setItem("stickArena",JSON.stringify(saveData));
+localStorage.setItem("stickArena",JSON.stringify(data));
 refresh();
 }
-
 function refresh(){
-document.getElementById("coins").textContent=saveData.coins;
-document.getElementById("wins").textContent=saveData.wins;
+document.getElementById("coins").textContent=data.coins;
+document.getElementById("wins").textContent=data.wins;
 
 document.getElementById("shopItems").innerHTML=outfits.map(o=>`
 <div class="item">
 <h3 style="color:${o.color}">${o.name}</h3>
+<p>${o.ultimate}</p>
+<p class="muted">${o.desc}</p>
 <p>${o.price} jeton</p>
-<button ${saveData.owned.includes(o.id)?"disabled":""}
-onclick="buy('${o.id}')">
-${saveData.owned.includes(o.id)?"Satın alındı":"Satın al"}
+<button ${data.owned.includes(o.id)?"disabled":""} onclick="buy('${o.id}')">
+${data.owned.includes(o.id)?"Alındı":"Satın al"}
 </button>
 </div>`).join("");
 
-document.getElementById("wardrobeItems").innerHTML=
-saveData.owned.map(id=>{
+document.getElementById("wardrobeItems").innerHTML=data.owned.map(id=>{
 let o=outfits.find(x=>x.id===id);
 return `<div class="item">
 <h3 style="color:${o.color}">${o.name}</h3>
-<button onclick="equip('${id}')" ${saveData.equipped===id?"disabled":""}>
-${saveData.equipped===id?"Üzerinde":"Giy"}
-</button></div>`;
+<p>Ulti: ${o.ultimate}</p>
+<button onclick="equip('${id}')" ${data.equipped===id?"disabled":""}>
+${data.equipped===id?"Kullanılıyor":"Giy"}
+</button>
+</div>`;
 }).join("");
 }
-
 function buy(id){
 let o=outfits.find(x=>x.id===id);
-if(!o||saveData.owned.includes(id))return;
-if(saveData.coins<o.price){alert("Yeterli jetonun yok!");return}
-saveData.coins-=o.price;
-saveData.owned.push(id);
+if(!o||data.owned.includes(id))return;
+if(data.coins<o.price){alert("Yeterli jetonun yok!");return}
+data.coins-=o.price;
+data.owned.push(id);
 save();
 }
-
 function equip(id){
-if(saveData.owned.includes(id)){
-saveData.equipped=id;
-save();
+if(data.owned.includes(id)){data.equipped=id;save()}
 }
-}
-
-function tab(name){
+function showTab(name){
 stopGame();
-["menu","fight","shop","wardrobe"].forEach(x=>{
-document.getElementById(x).classList.toggle("hidden",x!==name);
-});
+document.getElementById("gameScreen").classList.add("hidden");
+["menu","shop","wardrobe"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==name));
 }
+refresh();
 
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
+let player,bot,running=false,raf=0,last=0;
+let keys={},joystickX=0,attackQueue=false,ultiQueue=false;
+let roundOver=false,ultiCharge=0,screenTime=0;
 
-function fighter(x,color){
-return {x,y:320,vx:0,vy:0,hp:100,color,face:1,
-attack:0,kind:"punch",guard:false,stun:0};
+function fighter(x,color,isBot){
+return {x,y:425,vx:0,vy:0,hp:100,color,isBot,face:1,
+attack:0,attackType:"normal",attackDone:false,guard:false,
+stun:0,slow:0,shield:0,combo:0,comboTimer:0,flash:0};
 }
-
 function startGame(){
-tab("fight");
-player=fighter(250,outfits.find(o=>o.id===saveData.equipped).color);
-bot=fighter(650,"#e34d58");
-keys={};
-botTimer=0;
-last=0;
+document.getElementById("gameScreen").classList.remove("hidden");
+document.getElementById("menu").classList.add("hidden");
+player=fighter(280,outfits.find(o=>o.id===data.equipped).color,false);
+bot=fighter(720,"#e34d58",true);
+running=true;roundOver=false;ultiCharge=0;
+attackQueue=false;ultiQueue=false;joystickX=0;last=0;
 document.getElementById("message").textContent="";
-running=true;
 raf=requestAnimationFrame(loop);
 }
-
-function stopGame(){
-running=false;
-cancelAnimationFrame(raf);
+function stopGame(){running=false;cancelAnimationFrame(raf)}
+function leaveGame(){
+stopGame();
+document.getElementById("gameScreen").classList.add("hidden");
+document.getElementById("menu").classList.remove("hidden");
 }
-
-window.addEventListener("keydown",e=>{
-let k=e.key.toLowerCase();
-keys[k]=true;
-if([" ","arrowup","arrowleft","arrowright"].includes(k))e.preventDefault();
-if(k==="j")attack(player,"punch");
-if(k==="k")attack(player,"kick");
-});
-
-window.addEventListener("keyup",e=>{
-keys[e.key.toLowerCase()]=false;
-});
-
-function attack(f,kind){
-if(!running||f.attack>0||f.stun>0)return;
-f.attack=kind==="kick"?25:18;
-f.kind=kind;
+function normalAttack(f){
+if(!running||roundOver||f.attack>0||f.stun>0)return;
+f.attack=24;f.attackType="normal";f.attackDone=false;
 }
-
-function hit(a,b){
-if(a.attack===12||a.attack===16){
-let range=a.kind==="kick"?85:65;
-if(Math.abs(a.x-b.x)<range&&Math.abs(a.y-b.y)<65){
-if(!b.guard){
-b.hp=Math.max(0,b.hp-(a.kind==="kick"?13:9));
-b.stun=12;
+function ultimate(){
+if(!running||roundOver||ultiCharge<100||player.attack>0)return;
+ultiCharge=0;
+let id=data.equipped;
+if(id==="gold"){
+player.shield=300;
+player.attack=22;player.attackType="ulti";player.attackDone=false;
+}else if(id==="green"){
+player.combo=3;player.comboTimer=100;
+player.attack=22;player.attackType="ulti";player.attackDone=false;
 }else{
-b.hp=Math.max(0,b.hp-2);
+player.attack=35;player.attackType="ulti";player.attackDone=false;
 }
 }
+function startAttack(f,type){
+if(f.attack>0||f.stun>0)return;
+f.attack=type==="ulti"?35:24;
+f.attackType=type;
+f.attackDone=false;
 }
+function dealHit(a,b){
+if(a.attack<=0||a.attackDone)return;
+let active=a.attackType==="ulti"?(a.attack<27&&a.attack>9):(a.attack<17&&a.attack>7);
+if(!active)return;
+let id=a.isBot?"bot":data.equipped;
+let range=a.attackType==="ulti"?155:90;
+if(Math.abs(a.x-b.x)>range||Math.abs(a.y-b.y)>100)return;
+a.attackDone=true;
+let damage=a.attackType==="ulti"?30:12;
+if(a.attackType==="ulti"&&!a.isBot&&id==="black")damage=42;
+if(a.attackType==="ulti"&&!a.isBot&&id==="blue"){damage=25;b.slow=150}
+if(a.attackType==="ulti"&&!a.isBot&&id==="red"){damage=34}
+if(a.attackType==="ulti"&&!a.isBot&&id==="green"){damage=18}
+if(b.guard)damage=Math.ceil(damage*.25);
+if(b.shield>0)damage=Math.ceil(damage*.2);
+b.hp=Math.max(0,b.hp-damage);
+b.stun=a.attackType==="ulti"?18:10;
+b.flash=8;
+if(!a.isBot)ultiCharge=Math.min(100,ultiCharge+ (a.attackType==="ulti"?0:20));
 }
-
 function update(dt){
 for(let f of [player,bot]){
 f.attack=Math.max(0,f.attack-dt);
 f.stun=Math.max(0,f.stun-dt);
-f.guard=false;
+f.slow=Math.max(0,f.slow-dt);
+f.shield=Math.max(0,f.shield-dt);
+f.flash=Math.max(0,f.flash-dt);
 }
-
 player.face=bot.x>player.x?1:-1;
 bot.face=player.x>bot.x?1:-1;
 
 if(player.stun<=0){
-if(keys.a)player.vx=-3.2;
-else if(keys.d)player.vx=3.2;
-else player.vx*=0.75;
-
-if(keys.w&&player.y>=320)player.vy=-11;
+let move=(keys.a?-1:0)+(keys.d?1:0)+joystickX;
+move=Math.max(-1,Math.min(1,move));
+player.vx=move*4;
+if(keys.w&&player.y>=425)player.vy=-13;
 player.guard=!!keys[" "];
 }
+if(attackQueue){normalAttack(player);attackQueue=false}
+if(ultiQueue){ultimate();ultiQueue=false}
 
 if(bot.stun<=0){
 let distance=player.x-bot.x;
-if(Math.abs(distance)>70){
-bot.vx=Math.sign(distance)*2;
-}else{
-bot.vx*=0.7;
-bot.guard=Math.random()<0.012;
-if(botTimer<=0&&Math.random()<0.06){
-attack(bot,Math.random()<0.5?"punch":"kick");
-botTimer=45;
+let dist=Math.abs(distance);
+if(dist>78)bot.vx=Math.sign(distance)*(bot.slow>0?0.8:2.5);
+else{
+bot.vx*=.7;
+bot.guard=Math.random()<.012;
+if(Math.random()<.045)startAttack(bot,"normal");
 }
 }
-}
-
-botTimer=Math.max(0,botTimer-dt);
-
 for(let f of [player,bot]){
 f.x+=f.vx*dt;
-f.vy+=0.55*dt;
+f.vy+=.65*dt;
 f.y+=f.vy*dt;
-if(f.y>320){f.y=320;f.vy=0}
-f.x=Math.max(35,Math.min(865,f.x));
+if(f.y>425){f.y=425;f.vy=0}
+f.x=Math.max(55,Math.min(945,f.x));
 }
-
-hit(player,bot);
-hit(bot,player);
+dealHit(player,bot);
+dealHit(bot,player);
 
 document.getElementById("hp1").textContent=Math.ceil(player.hp);
 document.getElementById("hp2").textContent=Math.ceil(bot.hp);
+document.getElementById("bar1").style.width=player.hp+"%";
+document.getElementById("bar2").style.width=bot.hp+"%";
+document.getElementById("ultiFill").style.width=ultiCharge+"%";
+document.getElementById("ultiBtn").style.opacity=ultiCharge>=100?1:.55;
 
 if(bot.hp<=0){
-running=false;
-saveData.wins++;
-saveData.coins+=25;
-save();
+roundOver=true;running=false;
+data.wins++;data.coins+=25;save();
 document.getElementById("message").textContent="KAZANDIN! +25 JETON 🎉";
 }
 if(player.hp<=0){
-running=false;
+roundOver=true;running=false;
 document.getElementById("message").textContent="BOT KAZANDI! Tekrar deneyebilirsin.";
 }
 }
-
 function drawFighter(f){
 ctx.save();
 ctx.translate(f.x,f.y);
 ctx.scale(f.face,1);
-ctx.strokeStyle=f.color;
-ctx.lineWidth=8;
 ctx.lineCap="round";
+ctx.lineJoin="round";
+ctx.lineWidth=9;
+ctx.strokeStyle=f.flash>0?"#fff":f.color;
 
-ctx.beginPath();
-ctx.arc(0,-78,18,0,Math.PI*2);
-ctx.stroke();
+ctx.beginPath();ctx.arc(0,-85,21,0,Math.PI*2);ctx.stroke();
+ctx.beginPath();ctx.moveTo(0,-63);ctx.lineTo(0,-5);ctx.stroke();
 
-ctx.beginPath();
-ctx.moveTo(0,-58);
-ctx.lineTo(0,-5);
-ctx.stroke();
-
-ctx.lineWidth=7;
-ctx.beginPath();
-ctx.moveTo(0,-48);
-
+ctx.lineWidth=8;
+ctx.beginPath();ctx.moveTo(0,-48);
 if(f.attack>0){
-ctx.lineTo(28,-40);
-ctx.lineTo(f.kind==="kick"?55:-5,-40);
+let power=f.attackType==="ulti";
+ctx.lineTo(25,-48);
+ctx.lineTo(power?95:65,-55);
 }else if(f.guard){
-ctx.lineTo(18,-68);
-ctx.lineTo(5,-77);
+ctx.lineTo(18,-75);ctx.lineTo(8,-90);
 }else{
-ctx.lineTo(25,-25);
-ctx.moveTo(0,-48);
-ctx.lineTo(-23,-24);
+ctx.lineTo(28,-25);
+ctx.moveTo(0,-48);ctx.lineTo(-25,-25);
 }
 ctx.stroke();
 
-ctx.beginPath();
-ctx.moveTo(0,-5);
-if(f.attack>0&&f.kind==="kick"){
-ctx.lineTo(25,-2);
-ctx.lineTo(55,-30);
+ctx.beginPath();ctx.moveTo(0,-5);
+if(f.attack>0&&f.attackType==="normal"){
+ctx.lineTo(22,0);ctx.lineTo(65,-25);
 }else{
-ctx.lineTo(20,0);
-ctx.lineTo(26,28);
-ctx.moveTo(0,-5);
-ctx.lineTo(-17,0);
-ctx.lineTo(-23,28);
+ctx.lineTo(22,5);ctx.lineTo(28,34);
+ctx.moveTo(0,-5);ctx.lineTo(-20,5);ctx.lineTo(-27,34);
 }
 ctx.stroke();
+
+if(f.attackType==="ulti"&&f.attack>0){
+ctx.globalAlpha=.25;
+ctx.fillStyle=f.color;
+ctx.beginPath();ctx.arc(25,-50,90,0,Math.PI*2);ctx.fill();
+}
+if(f.shield>0){
+ctx.strokeStyle="#f8d65a";ctx.lineWidth=5;
+ctx.beginPath();ctx.arc(0,-50,65,0,Math.PI*2);ctx.stroke();
+}
 ctx.restore();
 }
-
 function draw(){
-ctx.clearRect(0,0,900,430);
+ctx.clearRect(0,0,1000,600);
+let g=ctx.createLinearGradient(0,0,0,600);
+g.addColorStop(0,"#a9dcff");g.addColorStop(1,"#effaff");
+ctx.fillStyle=g;ctx.fillRect(0,0,1000,600);
 
-let gradient=ctx.createLinearGradient(0,0,0,430);
-gradient.addColorStop(0,"#a9dcff");
-gradient.addColorStop(1,"#effaff");
-ctx.fillStyle=gradient;
-ctx.fillRect(0,0,900,430);
+ctx.fillStyle="#a4c6dc";
+ctx.beginPath();ctx.moveTo(0,450);ctx.lineTo(150,260);ctx.lineTo(330,450);ctx.lineTo(520,230);ctx.lineTo(720,450);ctx.lineTo(870,275);ctx.lineTo(1000,450);ctx.fill();
 
-// Arka plan
-ctx.fillStyle="#a5c8db";
-ctx.beginPath();
-ctx.moveTo(0,340);
-ctx.lineTo(150,210);
-ctx.lineTo(300,340);
-ctx.lineTo(460,190);
-ctx.lineTo(650,340);
-ctx.lineTo(790,220);
-ctx.lineTo(900,340);
-ctx.fill();
+ctx.fillStyle="#7fbd6c";ctx.fillRect(0,450,1000,150);
+ctx.fillStyle="#4d9850";ctx.fillRect(0,450,1000,9);
 
-// Zemin
-ctx.fillStyle="#79bd68";
-ctx.fillRect(0,340,900,90);
-ctx.fillStyle="#4c9650";
-ctx.fillRect(0,340,900,8);
+ctx.fillStyle="#27364b";ctx.font="bold 20px Arial";
+ctx.fillText("SEN",player.x-20,player.y-145);
+ctx.fillText("BOT",bot.x-20,bot.y-145);
 
-ctx.fillStyle="#27364b";
-ctx.font="bold 17px Arial";
-ctx.fillText("SEN",player.x-15,player.y-120);
-ctx.fillText("BOT",bot.x-15,bot.y-120);
-
-drawFighter(player);
-drawFighter(bot);
+drawFighter(player);drawFighter(bot);
+if(ultiCharge>=100){
+ctx.fillStyle="#8e4fff";ctx.font="bold 22px Arial";
+ctx.fillText("ULTİ HAZIR!",430,50);
 }
-
+}
 function loop(t){
 if(!running)return;
 let dt=Math.min(2,(t-last||16.67)/16.67);
-last=t;
-update(dt);
-draw();
+last=t;update(dt);draw();
 if(running)raf=requestAnimationFrame(loop);
 }
 
-refresh();
+// Fare ve klavye
+window.addEventListener("keydown",e=>{
+let k=e.key.toLowerCase();
+keys[k]=true;
+if(k===" "){e.preventDefault();ultiQueue=true}
+if(k==="j")attackQueue=true;
+});
+window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+canvas.addEventListener("mousedown",e=>{
+if(e.button===0)attackQueue=true;
+});
+document.getElementById("hitBtn").addEventListener("pointerdown",e=>{
+e.preventDefault();attackQueue=true;
+});
+document.getElementById("ultiBtn").addEventListener("pointerdown",e=>{
+e.preventDefault();ultiQueue=true;
+});
+
+// Joystick
+const joy=document.getElementById("joystick");
+const stick=document.getElementById("stick");
+let joyPointer=null;
+function moveJoy(e){
+let r=joy.getBoundingClientRect();
+let dx=e.clientX-(r.left+r.width/2);
+let dy=e.clientY-(r.top+r.height/2);
+let max=35;
+let len=Math.hypot(dx,dy);
+if(len>max){dx=dx/len*max;dy=dy/len*max}
+stick.style.left=(r.width/2-24+dx)+"px";
+stick.style.top=(r.height/2-24+dy)+"px";
+joystickX=dx/max;
+}
+joy.addEventListener("pointerdown",e=>{
+e.preventDefault();joyPointer=e.pointerId;
+joy.setPointerCapture(e.pointerId);moveJoy(e);
+});
+joy.addEventListener("pointermove",e=>{
+if(e.pointerId===joyPointer)moveJoy(e);
+});
+function resetJoy(){
+joyPointer=null;joystickX=0;
+stick.style.left="27px";stick.style.top="27px";
+}
+joy.addEventListener("pointerup",resetJoy);
+joy.addEventListener("pointercancel",resetJoy);
+
+drawPreview();
+function drawPreview(){}
 </script>
 </body>
 </html>
